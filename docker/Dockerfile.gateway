@@ -1,0 +1,31 @@
+# The gateway: the only way out for a sandbox.
+#
+# Built from a `mvn package`, because the image is not the place to resolve
+# dependencies — a build that reaches Maven Central from inside a container is
+# exactly the kind of network access this component exists to bound. Build the
+# distribution first:
+#
+#   tools/gateway-image.sh            # jar + runtime deps into gateway/target/lib
+#   docker build -f docker/Dockerfile.gateway -t agentic-os/gateway:0.1.0 .
+#
+# Runtime: one process, no shell, no package manager, no Spring.
+FROM eclipse-temurin:21-jre
+
+# The policy and the audit file are mounted, never baked: a policy that ships
+# inside an image cannot be reviewed by the person who runs it.
+RUN mkdir -p /gw/lib /gw/data && useradd --system --uid 10001 --home /gw gateway
+
+WORKDIR /gw
+COPY gateway/target/lib/ /gw/lib/
+COPY gateway/target/agentic-gateway-0.1.0-SNAPSHOT.jar /gw/lib/
+
+USER 10001
+EXPOSE 3128 5353
+
+# Default: deny everything. A gateway with no policy is a hole with a name.
+# Override with --gateway.config (a mounted integrations.json) or --gateway.hosts.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=50", "-cp", "/gw/lib/*", \
+            "fi.otsonip.agentic.gateway.GatewayMain"]
+CMD ["--gateway.bind=0.0.0.0", "--gateway.port=3128", \
+     "--gateway.audit=/gw/data/egress-audit.log", \
+     "--gateway.dns=0.0.0.0:5353", "--gateway.dns-upstream=1.1.1.1:53"]

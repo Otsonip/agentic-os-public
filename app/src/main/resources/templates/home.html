@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>agentic·os</title>
+  <link rel="stylesheet" href="/app.css"/>
+  <link rel="preload" as="image" href="/brand/splash-16x9.jpg" media="(min-width: 901px)"/>
+  <link rel="preload" as="image" href="/brand/splash-4x5.jpg" media="(max-width: 900px)"/>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="/brand/icon/favicon.ico" sizes="any"/>
+  <link rel="apple-touch-icon" href="/brand/icon/apple-touch-icon.png"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body class="home-body">
+
+<div class="home-bg" aria-hidden="true"></div>
+
+<div class="home-shell">
+  <header class="home-head">
+    <!-- The wordmark is baked into the splash art; this copy only appears on narrow screens. -->
+    <div class="home-wordmark">
+      <span class="wm-name">agentic<span class="wm-dot"></span><span class="wm-os">os</span></span>
+      <span class="wm-credit"><span class="wm-pair"><i></i><i></i></span>Otsonip</span>
+    </div>
+  </header>
+
+  <div class="home-grid">
+    <div><!-- the monolith, its edge light and the baked wordmark live in the background --></div>
+
+    <section class="home-card">
+      <h1 class="home-title" th:text="#{home.title}">What shall we make?</h1>
+      <p class="home-sub" th:text="#{home.subtitle}">Describe a process or a task.</p>
+
+      <form class="home-ask" th:action="@{/chat}" method="get">
+        <textarea name="q" rows="3" autofocus th:attr="placeholder=#{home.placeholder}"></textarea>
+        <button type="submit" th:text="#{home.submit}">Aloita</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<div th:replace="~{shell :: bar('home')}"></div>
+</body>
+</html>

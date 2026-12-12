@@ -1,0 +1,16 @@
+{
+  "module": "Coordinator",
+  "started": "2026-12-09T18:53:29Z",
+  "finished": "2026-12-09T18:53:48Z",
+  "verdict": "no error",
+  "statesGenerated": 4773393,
+  "distinctStates": 743088,
+  "tlaSha256": "73be84bfee315f1a2559aadc3ac13290d10c9be4ff60d37af5dd81aad1e6fd3d",
+  "cfgSha256": "158754a16c4f7730b6f37ba5088bafa2c49b49bd99386809b18188f2fc91dabb",
+  "jarSha256": "28db9aefb82351b746c3d87cfab58a9c82ae704ebcc9ee7544b79e68462d6f1b",
+  "java": "openjdk version 21.0.12.1 2026-08-18 LTS",
+  "tails": [
+    "Model checking completed. No error has been found.",
+    "4773393 states generated, 743088 distinct states found, 0 states left on queue."
+  ]
+}

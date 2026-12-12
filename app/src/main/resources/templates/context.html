@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>agentic·os — context</title>
+  <link rel="stylesheet" href="/app.css"/>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body class="page">
+  <main class="wrap">
+    <header class="rpt-head">
+      <h1 th:text="#{context.title}">Konteksti</h1>
+      <p class="muted">
+        <span th:text="#{context.sum.calls} + ' ' + ${tally.calls}">calls 0</span> ·
+        <span th:text="#{context.sum.sessions} + ' ' + ${tally.sessions}">sessions 0</span> ·
+        <span th:text="#{context.sum.compacted} + ' ' + ${tally.compacted} + '×'">compact 0×</span> ·
+        <span th:text="#{context.sum.max} + ' ' + ${tally.max} + ' tok'">max 0 tok</span> ·
+        <span th:text="#{context.sum.avg} + ' ' + ${tally.avg} + ' tok'">avg 0 tok</span>
+      </p>
+    </header>
+
+    <p class="net-note" th:text="#{context.note}">
+      One row per model call: how much context went out, how many messages were left, whether a summary ran,
+      and which model answered. The model can change mid-session, which is why it is on the row, not the session.
+    </p>
+
+    <div class="empty" th:if="${#lists.isEmpty(rows)}" th:text="#{context.empty}">
+      No model calls yet.
+    </div>
+
+    <div class="net-head" th:unless="${#lists.isEmpty(rows)}" aria-hidden="true">
+      <span th:text="#{context.col.time}">Aika</span>
+      <span th:text="#{context.col.session}">Session</span>
+      <span th:text="#{context.col.model}">Malli</span>
+      <span th:text="#{context.col.prompt}">Konteksti</span>
+      <span th:text="#{context.col.messages}">Viestit</span>
+      <span th:text="#{context.col.compacted}">Tiivistys</span>
+      <span th:text="#{context.col.ms}">ms</span>
+    </div>
+
+    <ul class="net-list ctx-list" th:unless="${#lists.isEmpty(rows)}">
+      <li class="net-row ctx-row" th:each="r : ${rows}">
+        <span class="net-when" th:text="${r.when}">12-06 22:10:00</span>
+        <span class="net-actor" th:text="${r.session}" th:title="${r.session}">s-1</span>
+        <span class="net-target" th:text="${r.model}" th:title="${r.model}">deepseek/…·live</span>
+        <span class="ctx-prompt">
+          <span th:text="${r.prompt} + ' / ' + ${r.budget} + ' tok (' + ${r.percent} + '%)'">0 / 6000 tok (0%)</span>
+          <span class="ctx-bar"><span th:style="'width:' + ${r.percent} + '%'"></span></span>
+        </span>
+        <span class="net-actor" th:text="${r.messages}">12 → 9</span>
+        <span class="net-verdict" th:text="${r.compacted} ? #{context.yes} : #{context.no}">no</span>
+        <span class="net-bytes" th:text="${r.ms}">0</span>
+      </li>
+    </ul>
+  </main>
+  <div th:replace="~{shell :: bar('context')}"></div>
+</body>
+</html>

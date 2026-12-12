@@ -1,0 +1,51 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: agentic-os
+  # UI copy: one bundle per language, no strings in code (docs/I18N.md).
+  messages:
+    basename: i18n/messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  thymeleaf:
+    cache: false
+  web:
+    resources:
+      cache:
+        period: 0
+
+agentic:
+  # How many distinct people must sign before an irreversible act takes effect. 2 is the default, because one
+  # signature is not a second pair of eyes; 1 is for a single operator running this for themselves, who cannot
+  # find a second person at 2 a.m. Anything outside 1..9 stops the app at startup.
+  approval:
+    signers: ${AGENTIC_APPROVAL_SIGNERS:2}
+  # Sandbox root. Stage 1: a folder the agent may touch. Nothing else on disk is reachable
+  # through the tools. Stage 2 replaces this with a container + gateway.
+  workspace-root: ${AGENTIC_WORKSPACE:./workspace}
+  # Where users.json, the secret and (later) session snapshots live. Not the sandbox.
+  data-dir: ${AGENTIC_DATA:./data}
+  # dev = auto-login as "dev" (never in prod); off = normal login only.
+  auth:
+    mode: ${AGENTIC_AUTH_MODE:dev}
+    registration: ${AGENTIC_REGISTRATION:open}
+    invite: ${AGENTIC_INVITE:}
+  model: ${AGENTIC_MODEL:deepseek/deepseek-v4.1-flash-1017}
+  base-url: ${AGENTIC_BASE_URL:https://openrouter.ai/api/v1}
+  api-key: ${AGENTIC_API_KEY:}
+  iterations: 5000
+  seed: 20261108
+  max-turns: 14
+  demo-graphs:
+    - huoltajuus
+    - tuotanto
+    # The system's own maps. They exist so the product can answer "show me what you are"
+    # without inventing a diagram; see docs/manual/en/07-manual.md.
+    - architecture
+    - lifecycle
+
+logging:
+  level:
+    fi.otsonip.agentic: INFO

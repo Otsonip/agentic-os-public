@@ -1,0 +1,56 @@
+{
+  "id": "huoltajuus",
+  "title": "A custody dispute — district court",
+  "meta": { "domain": "law", "note": "The example contains invented duration distributions, not legal data." },
+  "nodes": [
+    {
+      "id": "n1", "type": "Process.Linear", "label": "Application",
+      "description": "The case is filed and registered",
+      "duration": { "type": "triangular", "min": 2, "mode": 4, "max": 8 },
+      "unit": "d", "parameters": { "team": 1.0 }, "sensitivity": { "team": -0.30 },
+      "cost": 800, "children": ["n2"]
+    },
+    {
+      "id": "n2", "type": "Document.Evidence", "label": "Circumstances report",
+      "description": "The social services report, dependent on an outside party",
+      "duration": { "type": "triangular", "min": 14, "mode": 21, "max": 42 },
+      "unit": "d", "parameters": { "team": 1.0 }, "sensitivity": { "team": -0.35 },
+      "cost": 3200, "children": ["n3"]
+    },
+    {
+      "id": "n3", "type": "Document.Legal", "label": "Statement",
+      "description": "The party's statement on the report",
+      "duration": { "type": "triangular", "min": 7, "mode": 14, "max": 28 },
+      "unit": "d", "parameters": { "team": 1.0 }, "sensitivity": { "team": -0.20 },
+      "cost": 2400, "children": ["n4", "n7"]
+    },
+    {
+      "id": "n4", "type": "Process.Linear", "label": "Preparatory session",
+      "description": "Oral preparation",
+      "duration": { "type": "triangular", "min": 5, "mode": 10, "max": 21 },
+      "unit": "d", "parameters": { "team": 1.0 }, "sensitivity": { "team": -0.25 },
+      "cost": 1500, "children": ["n5"]
+    },
+    {
+      "id": "n7", "type": "Process.Parallel", "label": "Hearing the child",
+      "description": "A parallel inquiry",
+      "duration": { "type": "triangular", "min": 5, "mode": 9, "max": 18 },
+      "unit": "d", "parameters": {}, "sensitivity": {},
+      "cost": 1200, "children": ["n5"]
+    },
+    {
+      "id": "n5", "type": "Process.Linear", "label": "Decision",
+      "description": "The judgment is given",
+      "duration": { "type": "triangular", "min": 3, "mode": 5, "max": 12 },
+      "unit": "d", "parameters": {}, "sensitivity": {},
+      "cost": 900, "children": ["n6"]
+    },
+    {
+      "id": "n6", "type": "Process.Linear", "label": "Enforcement",
+      "description": "Confirming the division of duties and notifying",
+      "duration": { "type": "triangular", "min": 5, "mode": 10, "max": 20 },
+      "unit": "d", "parameters": {}, "sensitivity": {},
+      "cost": 600, "children": []
+    }
+  ]
+}

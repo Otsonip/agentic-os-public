@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>agentic·os — generative UI, request path, analysis loop</title><style>
+:root{--bg:#0b0b0e;--panel:#14141a;--line:#2a2a33;--text:#e8e8ef;--muted:#9a9aa5;--accent:#e0554a;--ok:#4ea86b;--warn:#d99a3d;--blue:#5b8def}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:32px 28px 44px}h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 24px}h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:28px 0 12px}
+.flow{display:flex;align-items:stretch}.node{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:128px;flex:1}
+.node .t{font-weight:600;font-size:12px;margin-bottom:3px}.node .d{font-size:10.8px;color:var(--muted);line-height:1.35}
+.node.done{border-color:#2f5a3f}.node.next{border-top:2px dashed var(--warn)}.node.gate{border-color:var(--blue)}.node.deny{border-color:var(--accent)}
+.arrow{display:flex;align-items:center;justify-content:center;width:30px;color:var(--muted);flex:0 0 30px}
+.tag{display:inline-block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:4px;border:1px solid var(--line);color:var(--muted);margin-bottom:5px}
+.tag.g{border-color:#2f5a3f;color:#7fc79a}.tag.w{border-color:#5a4a2f;color:#e0b877}.tag.b{border-color:#2f4370;color:#8fadf0}
+.note{font-size:11.5px;color:var(--muted);margin-top:9px}.note b{color:var(--text)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+code{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#c9d3ff}
+.col{display:flex;flex-direction:column;gap:8px;flex:1}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.legend{font-size:11px;color:var(--muted)}.sw{display:inline-block;width:24px;border-top:2px solid var(--ok);vertical-align:middle;margin:0 6px}
+.swd{display:inline-block;width:24px;border-top:2px dashed var(--warn);vertical-align:middle;margin:0 6px}
+</style></head><body><div class="wrap">
+<h1>Generative UI · request path · analysis loop</h1>
+<p class="sub">Three loops: how the system produces views, how a request becomes a feature, and how it measures itself.</p>
+<p class="legend"><span class="sw"></span>exists now<span class="swd"></span>planned (FR row)</p>
+
+<h2>1 · Generative UI: two doors, one gate</h2>
+<div class="flow">
+<div class="node done"><div class="t">user</div><div class="d">"draw the process"</div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">AgentService</div><div class="d">system + offered tool list<br>14 turns max</div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">LLM</div><div class="d">tool_calls as JSON</div></div>
+<div class="arrow">→</div>
+<div class="node gate"><div class="t">two doors</div><div class="d"><code>ui.render{surface}</code><br><code>ui.lua{source}</code> → build(ctx)</div></div>
+<div class="arrow">→</div>
+<div class="node gate"><div class="t">UiValidator</div><div class="d">type + props schema<br>+ child limits<br><b>the same gate for both doors</b></div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">Surface</div><div class="d">ids + props + children<br>session state</div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">UiRenderer</div><div class="d">HTML + inline SVG</div></div>
+<div class="arrow">→</div>
+<div class="node done"><div class="t">SSE surface</div><div class="d">the panel swaps<br>toolsClosed = true</div></div>
+</div>
+<p class="note"><b>Branches:</b> invalid → a repair turn (broken rule + schema + example, max 4) · after rendering the tools close, so the next word is prose · <code>ui.judge</code> reads the tree as numbers before anyone calls it done. Graphs take a different gate: <code>graph.write</code> → GraphValidator (cycles, children) → SurfaceFactory.</p>
+
+<h2>2 · Request → feature → manual</h2>
+<div class="flow">
+<div class="node"><div class="t">request</div><div class="d">chat or <code>report.draft</code></div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">report.file</div><div class="d">ReportStore<br><code>data/reports/</code></div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">/reports</div><div class="d">a human reads it<br>"open as work"</div></div>
+<div class="arrow">→</div>
+<div class="node gate"><div class="t">plan.scope</div><div class="d">&gt; 8 files / 2 areas →<br><b>too_big → split</b></div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">the work</div><div class="d">code + test<br>one work, one commit</div></div>
+<div class="arrow">→</div>
+<div class="node gate"><div class="t">decide.record</div><div class="d">FR row + date<br>+ report id (FR-0038)</div></div>
+<div class="arrow">→</div>
+<div class="node gate"><div class="t">gates</div><div class="d">area + anchor + test + screenshot<br><code>docs_check</code></div></div>
+<div class="arrow">→</div>
+<div class="node done"><div class="t">manual</div><div class="d">section + image + proof<br>generated index</div></div>
+</div>
+<p class="note"><b>Why something enters the manual:</b> a visible outcome · a repeatable path · a testable claim · a bounded owner. Missing one of those means <b>internal</b> (reasoned), <b>deprecated</b> (removed) or <b>plan</b> (waiting). The same rule as with tools: the list is a boundary, not a suggestion.</p>
+
+<h2>3 · Analysis loop: measure → report → propose</h2>
+<div class="flow">
+<div class="node done"><div class="t">logs</div><div class="d">audit · context · egress<br>sessions · reports</div></div>
+<div class="arrow">→</div>
+<div class="node next"><div class="t">ledger</div><div class="d">kind=tool/llm/gate/review<br>outcome classes<br><b>FR-0039/0040</b></div></div>
+<div class="arrow">→</div>
+<div class="node next"><div class="t">/ops/efficiency</div><div class="d">success rate · cost<br>turns · bottleneck</div></div>
+<div class="arrow">→</div>
+<div class="node done"><div class="t">a human</div><div class="d">reads it, does not<br>trust a number blindly</div></div>
+<div class="arrow">→</div>
+<div class="node done"><div class="t">report.draft</div><div class="d">a proposal: "this gate fails<br>14 % — fix X"</div></div>
+<div class="arrow">→</div>
+<div class="node done"><div class="t">queue</div><div class="d">a new FR row<br>+ the metric that asked for it</div></div>
+</div>
+<p class="note"><b>What exists today:</b> the logs and the report pipeline; <b>the ledger and /ops/efficiency do not</b> — they are FR-0039 and FR-0040. Hence the dashed boxes: today the "analysis agent" is a human reading <code>context.log</code> and <code>/network</code>. The target is the same loop with the agent proposing and the human deciding — never an agent that decides for itself.</p>
+
+<h2>What deserves this treatment</h2>
+<table>
+<tr><th>Topic</th><th>Why a diagram, not prose</th><th>Status</th></tr>
+<tr><td>Integrations → broker → gateway</td><td>four gates in a row; the order is the safety argument</td><td>done</td></tr>
+<tr><td>Generative UI: JSON vs Lua</td><td>two entrances, one validator — hard to believe in text</td><td>this page</td></tr>
+<tr><td>Request → feature → manual</td><td>six gates, any of which can stop it</td><td>this page</td></tr>
+<tr><td>Analysis loop</td><td>says honestly what is still dashed</td><td>this page</td></tr>
+<tr><td>Sandbox + dependencies</td><td>three states: requested / approved / installed</td><td>done</td></tr>
+<tr><td>Context and compaction</td><td>what is actually sent vs. what is dropped</td><td>next</td></tr>
+<tr><td>Approvals and TTL grants</td><td>the human gate: what opens, for what, for how long</td><td>next</td></tr>
+</table>
+</div></body></html>

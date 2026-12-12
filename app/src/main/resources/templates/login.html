@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="#{auth.pageTitle.login}">agentic·os — kirjaudu</title>
+  <style>
+    :root { --bg:#05060c; --panel:#0b0f1c; --line:rgba(150,160,210,.14); --ink:#f2f0f7; --muted:#9aa0bd; --coral:#ff4f66; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:
+      radial-gradient(900px 500px at 20% 0%, rgba(255,111,145,.10), transparent 60%),
+      radial-gradient(700px 400px at 90% 100%, rgba(123,134,214,.12), transparent 60%), var(--bg);
+      color:var(--ink); font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+    .card { width: min(400px, calc(100vw - 32px)); background:var(--panel); border:1px solid var(--line);
+      border-radius:16px; padding:28px; box-shadow:0 24px 60px rgba(0,0,0,.45); }
+    .brand { font-size:20px; font-weight:300; letter-spacing:.005em; }
+    .brand span { color:var(--coral); }
+    .brand .wm-dot { display: inline-block; width: .2em; height: .2em; border-radius: 50%;
+      background: var(--coral); margin: 0 .11em; transform: translateY(calc(-.26em - var(--reg, .06em))); }
+    .brand .wm-os { display: inline-block; transform: translateY(calc(-1 * var(--reg, .06em))); }
+    .sub { color:var(--muted); font-size:13px; margin:6px 0 20px; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:12px; }
+    input { width:100%; margin-top:6px; padding:10px 12px; background:#05060c; color:var(--ink);
+      border:1px solid var(--line); border-radius:10px; font-size:14px; }
+    input:focus { outline:none; border-color:var(--coral); }
+    button { width:100%; margin-top:8px; padding:11px; border:0; border-radius:10px; cursor:pointer;
+      background:linear-gradient(180deg,#ff6479,#ef2f4c); color:#16060c; font-weight:650; font-size:14px; }
+    button:hover { filter:brightness(1.06); }
+    .msg { font-size:12.5px; padding:9px 11px; border-radius:9px; margin-bottom:14px; border:1px solid var(--line); color:var(--muted); }
+    .msg.err { border-color:rgba(255,90,110,.45); color:#ff9aa9; background:rgba(255,90,110,.08); }
+    .msg.ok { border-color:rgba(90,220,150,.35); color:#8ff0bf; background:rgba(90,220,150,.07); }
+    .foot { font-size:12.5px; color:var(--muted); margin:16px 0 0; text-align:center; }
+    .foot a { color:var(--coral); text-decoration:none; }
+    .langswitch { display:flex; gap:6px; justify-content:flex-end; margin-bottom:14px; }
+    .langswitch button { width:auto; margin:0; padding:4px 10px; font-size:11.5px; font-weight:600;
+      background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:8px; }
+    .langswitch button.on { color:var(--ink); border-color:var(--coral); }
+  </style>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="/brand/icon/favicon.ico" sizes="any"/>
+  <link rel="apple-touch-icon" href="/brand/icon/apple-touch-icon.png"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body>
+<main class="card">
+  <div class="brand wm" style="--reg:.06em">agentic<span class="wm-dot"></span><span class="wm-os">os</span></div>
+  <p class="sub" th:text="#{auth.login.sub}">Sign in</p>
+
+  <form class="langswitch" th:action="@{/lang}" method="post">
+    <input type="hidden" name="next" th:value="${#httpServletRequest != null ? #httpServletRequest.requestURI : '/'}"/>
+    <button type="submit" name="lang" value="fi"
+            th:classappend="${#locale.language == 'fi'} ? ' on'" title="Suomi">FI</button>
+    <button type="submit" name="lang" value="en"
+            th:classappend="${#locale.language == 'en'} ? ' on'" title="English">EN</button>
+  </form>
+
+  <div class="msg ok" th:if="${created}" th:text="#{auth.created}">Account created. Sign in.</div>
+  <div class="msg" th:if="${logout}" th:text="#{auth.error.loggedOut}">Kirjauduit ulos.</div>
+  <div class="msg err" th:if="${error}" th:text="#{auth.error.badCredentials}">Wrong username or password.</div>
+
+  <form th:action="@{/login}" method="post">
+    <label><span th:text="#{auth.username}">Username</span>
+      <input name="username" autocomplete="username" required autofocus/>
+    </label>
+    <label><span th:text="#{auth.password}">Salasana</span>
+      <input type="password" name="password" autocomplete="current-password" required/>
+    </label>
+    <button type="submit" th:text="#{auth.submit.login}">Kirjaudu</button>
+  </form>
+
+  <p class="foot" th:if="${registrationOpen}">
+    <span th:text="#{auth.login.noAccount}">Ei tunnusta?</span>
+    <a th:href="@{/signup}" th:text="#{auth.signup.title}">Create an account</a></p>
+  <p class="foot" th:if="${devMode}">
+    <a th:href="@{/dev/login}" th:text="#{auth.dev.continue}">Continue as the dev user</a></p>
+</main>
+</body>
+</html>

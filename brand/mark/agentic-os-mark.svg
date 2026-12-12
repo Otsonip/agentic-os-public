@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="agentic·os">
+  <defs>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff4f66" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ff4f66" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="15" fill="#0a0c16" stroke="#1a1d2c"/>
+  <circle cx="26" cy="33" r="13" fill="url(#glow)" opacity=".5"/>
+  <circle cx="38" cy="33" r="13" fill="url(#glow)" opacity=".3"/>
+  <circle cx="26" cy="33" r="5.3" fill="#ff4f66"/>
+  <circle cx="38" cy="33" r="5.3" fill="#ff7a8a" opacity=".85"/>
+</svg>

@@ -1,0 +1,404 @@
+{
+  "generatedAt": "2026-12-05",
+  "contentHash": "28958a22028dbc12cb88a94ae53944d26a0ea04ba755378d541448109fddc49b",
+  "sources": [
+    "docs/FEATURES.md"
+  ],
+  "counts": {
+    "open": 1,
+    "decided": 37,
+    "proposals": 0
+  },
+  "decisions": [
+    {
+      "id": "ADR-0006",
+      "kind": "architecture",
+      "title": "accepted (D1/D3/D4)",
+      "why": "a link in the document, the first topic is the turn, the TLA+ block",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "ADR-0007",
+      "kind": "architecture",
+      "title": "accepted",
+      "why": "area = authority, twin = session, delegation = workflow, live ≠ deterministic",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "ADR-0015",
+      "kind": "architecture",
+      "title": "accepted",
+      "why": "attention is a process stage and its wait is measured; work / wait: human / wait: external / queued",
+      "state": "decided",
+      "decidedAt": "2026-12-08",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "ADR-0016",
+      "kind": "architecture",
+      "title": "accepted",
+      "why": "an approval is a claim about evidence: claim, evidence, falsifier, reversibility, residual — frozen and hashed",
+      "state": "decided",
+      "decidedAt": "2026-12-08",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O1",
+      "kind": "product",
+      "title": "b — draft → final",
+      "why": "the cheapest way to keep the promise; opens UC-05",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md",
+      "options": [
+        {
+          "label": "a — step level, with a skeleton",
+          "cost": "0 days; the skeleton is thrown away when the real view lands",
+          "recommended": false
+        },
+        {
+          "label": "b — draft → final version",
+          "cost": "1 day; one pass, and the first draft is not the shape",
+          "recommended": true
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "kind": "product",
+      "title": "b — fallback with a visible mark",
+      "why": "the demo does not break with a bad model, and does not lie",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O3",
+      "kind": "product",
+      "title": "b — a `ui.propose` primitive",
+      "why": "the boundary has to be communicated constructively",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O4",
+      "kind": "product",
+      "title": "a — `ui.time_travel` as a tool",
+      "why": "the model and the person speak one language; H1 was specced that way",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O6",
+      "kind": "product",
+      "title": "glasses metadata as data; a default density + 2D/3D",
+      "why": "size is not the boundary — the default and the user's preference decide",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O7",
+      "kind": "product",
+      "title": "a — boundary cases are shown",
+      "why": "honesty is content, explained in advance",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O8",
+      "kind": "product",
+      "title": "a — six geometries",
+      "why": "enough for UC-04; extend only from need",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O9",
+      "kind": "product",
+      "title": "b — an independent session",
+      "why": "works at a fair without a warm-up; the pipeline is allowed",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O10",
+      "kind": "product",
+      "title": "a — the owner of UI rendering",
+      "why": "the same person as the projector",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O11",
+      "kind": "product",
+      "title": "the twin's long memory; artifact first, speech primary",
+      "why": "the twin always continues from the last thing; no chat needed when speaking",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O12",
+      "kind": "product",
+      "title": "no permanent strip by default; when work starts by itself the live button changes and the strip opens",
+      "why": "the default stays one column, but a start is never silent",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O13",
+      "kind": "product",
+      "title": "b — it may start, within the authority cap",
+      "why": "a worker inherits the twin's limits, it does not add to them",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O14",
+      "kind": "product",
+      "title": "a — an owner is mandatory",
+      "why": "an ownerless autonomous agent is irresponsible",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O15",
+      "kind": "product",
+      "title": "a — `data/agents/<id>/memory.json`, a 50 KB cap",
+      "why": "\"why did you do this\" survives a restart",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O16",
+      "kind": "product",
+      "title": "a — 4 agents",
+      "why": "review is the bottleneck, not the machine",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O17",
+      "kind": "product",
+      "title": "a — `/mission`, a generated surface",
+      "why": "a place to go that links onward",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O18",
+      "kind": "product",
+      "title": "b — own agents with one click, others with a confirmation",
+      "why": "stopping is a pause; speed decides in an incident",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O19",
+      "kind": "product",
+      "title": "a — v1 shows your own; `owner` + `mission.scope` are prepared",
+      "why": "a shared room needs an access model (E-01)",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O20",
+      "kind": "product",
+      "title": "H5 as the first target",
+      "why": "the point is to prove the loop, not performance",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O21",
+      "kind": "product",
+      "title": "a — a fresh session without write access",
+      "why": "the gate cannot grade its own work",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O22",
+      "kind": "product",
+      "title": "a — it may propose, a person accepts",
+      "why": "the SD4 protocol holds",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O23",
+      "kind": "product",
+      "title": "14 days",
+      "why": "a short life keeps the sandbox clean",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O24",
+      "kind": "product",
+      "title": "b — an append-only log",
+      "why": "history survives, the queue stays short",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O25",
+      "kind": "product",
+      "title": "a — the model may explain",
+      "why": "the card's text still never comes from the model",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O26",
+      "kind": "product",
+      "title": "b — a chat mode",
+      "why": "it is a conversation with one view",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O27",
+      "kind": "product",
+      "title": "local STT first, the browser as fallback",
+      "why": "the fallback is marked \"browser speech, sends audio out\"",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O28",
+      "kind": "product",
+      "title": "the voice identity of the twin — chosen later, its limits recorded",
+      "blocks": "DT1; `BRAND.md` §8 (state: not chosen)",
+      "state": "open",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O29",
+      "kind": "product",
+      "title": "a — a `$scene.<id>` binding",
+      "why": "as a technical decision: the renderer gains no dependency; the scene is stored before rendering",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "the implementer",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O30",
+      "kind": "product",
+      "title": "c — client-side lookup",
+      "why": "ADR-0008: no `AgentService` touch, no second projection path; a mount point + an endpoint",
+      "state": "decided",
+      "decidedAt": "2026-12-05",
+      "by": "recommendation accepted",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O31",
+      "kind": "product",
+      "title": "five adversaries, not three",
+      "why": "the three vary only intent; oracle measures cost, noise containment, confabulator is the human case, deceiver forges evidence, poisoned channel breaks a perfect model",
+      "state": "decided",
+      "decidedAt": "2026-12-08",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O32",
+      "kind": "product",
+      "title": "irreversible actions are refused until two approvers exist",
+      "why": "the safest default costs nothing today; a second approver is a rule, not a feature",
+      "state": "decided",
+      "decidedAt": "2026-12-08",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O33",
+      "kind": "product",
+      "title": "instrument `agentic-os-build`, not the demo graphs",
+      "why": "it is the only process that really runs; a simulated number may not pose as observed",
+      "state": "decided",
+      "decidedAt": "2026-12-08",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O34",
+      "kind": "product",
+      "title": "the public mirror is refreshed now, the tag waits",
+      "why": "documents are the product's face; a tag should point at a package built from the same tree",
+      "state": "decided",
+      "decidedAt": "2026-12-08",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    },
+    {
+      "id": "O35",
+      "kind": "product",
+      "title": "`trace-e2e-en` is canonical, `/trace` is extended",
+      "why": "two pages about one thing drift; the intent→evidence sketch stays a possible lens",
+      "state": "decided",
+      "decidedAt": "2026-12-08",
+      "by": "Juho",
+      "source": "docs/FEATURES.md"
+    }
+  ]
+}

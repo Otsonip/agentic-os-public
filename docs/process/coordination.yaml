@@ -1,0 +1,20 @@
+# coordination — the process layer, written by hand (trace@1)
+#
+# This is the one layer that cannot be derived from code: it is the story the other layers prove.
+trace: trace@1
+
+id: coordination
+title: Two agents, one view
+
+steps:
+  - id: p1
+    title: Claim — an agent asks for a lease
+    status: active
+    refs: [coord.claim]
+  - id: p2
+    title: Fence — the token is granted and the old owner is voided
+    status: active
+  - id: p3
+    title: Refuse — a second owner is rejected with a visible error
+    status: active
+    refs: [coord.fence]

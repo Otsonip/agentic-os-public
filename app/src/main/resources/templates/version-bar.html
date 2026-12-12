@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- The version bar is chrome, not a generated view: it belongs to the surface frame and must work
+     even when the surface itself failed to build. JS fills the chips from /api/view/{id}/versions;
+     without JS the bar simply stays empty and the view still renders. -->
+<div th:fragment="bar(viewId)" class="version-bar" th:attr="data-view=${viewId}">
+  <span class="vb-label" th:text="#{version.title}">Aika</span>
+  <div class="vb-track">
+    <button class="vb-step" type="button" data-step="-1" th:attr="aria-label=#{version.prev}">‹</button>
+    <div class="vb-chips"></div>
+    <button class="vb-step" type="button" data-step="1" th:attr="aria-label=#{version.next}">›</button>
+  </div>
+  <button class="vb-restore" type="button" hidden th:text="#{version.restore}">Palauta</button>
+  <button class="vb-diff" type="button" th:text="#{version.diff}">Muutokset</button>
+  <span class="vb-status" aria-live="polite"></span>
+  <div class="vb-diff-panel" hidden></div>
+</div>
+
+</body>
+</html>

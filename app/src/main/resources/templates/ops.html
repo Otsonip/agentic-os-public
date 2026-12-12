@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>agentic·os — efficiency</title>
+  <link rel="stylesheet" href="/app.css"/>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+</head>
+<body class="page">
+<main class="wrap">
+  <header class="rpt-head">
+    <h1>Efficiency</h1>
+    <p class="muted">
+      <span th:text="${report.toolCalls}">0</span> tool calls ·
+      <span th:text="${report.toolOk}">0</span> succeeded ·
+      <span th:text="${#numbers.formatDecimal(report.toolSuccessRate * 100, 1, 1)}">0.0</span> % ·
+      <span th:text="${report.llmCalls}">0</span> model calls
+    </p>
+  </header>
+
+  <div class="ops-alert" th:each="a : ${alerts}">
+    <strong th:text="${a.tool}">ui.render</strong>
+    <span th:text="${a.text}">two bad days</span>
+  </div>
+
+  <p class="net-note">A rate without a cause repairs nothing. <b>schema</b> means the tool's contract is
+    unclear, <b>policy</b> means a gate did its job, <b>fail</b> means something broke.</p>
+
+  <div class="empty" th:if="${#lists.isEmpty(rows)}">
+    No tool calls recorded yet. The ledger fills on the first call that goes through the audit path.
+  </div>
+
+  <table class="ops-table" th:unless="${#lists.isEmpty(rows)}">
+    <thead>
+      <tr><th>Tool</th><th>Calls</th><th>OK</th><th>Schema</th><th>Policy</th><th>Fail</th>
+          <th>Success</th><th>Avg ms</th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="r : ${rows}">
+        <td><code th:text="${r.tool}">graph.write</code></td>
+        <td th:text="${r.total}">0</td>
+        <td th:text="${r.ok}">0</td>
+        <td th:text="${r.schema}">0</td>
+        <td th:text="${r.policy}">0</td>
+        <td th:text="${r.fail}">0</td>
+        <td th:text="${r.rate} + ' %'">0 %</td>
+        <td th:text="${r.ms}">0</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="ops-h2" th:unless="${#lists.isEmpty(models)}">Models</h2>
+  <table class="ops-table" th:unless="${#lists.isEmpty(models)}">
+    <thead><tr><th>Model</th><th>Calls</th><th>Avg ms</th><th>Avg prompt tok</th></tr></thead>
+    <tbody>
+      <tr th:each="m : ${models}">
+        <td><code th:text="${m.model}">model-a</code></td>
+        <td th:text="${m.calls}">0</td>
+        <td th:text="${m.ms}">0</td>
+        <td th:text="${m.tokens}">0</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="ops-h2" th:unless="${#lists.isEmpty(waits)}">Waiting for a person</h2>
+  <p class="net-note" th:unless="${#lists.isEmpty(waits)}">
+    median <b th:text="${waitMedian} + ' min'">0 min</b> · longest
+    <b th:text="${waitMax} + ' min'">0 min</b>
+  </p>
+  <table class="ops-table" th:unless="${#lists.isEmpty(waits)}">
+    <thead><tr><th>Request</th><th>Waited (min)</th></tr></thead>
+    <tbody>
+      <tr th:each="w : ${waits}">
+        <td><code th:text="${w.id}">r-1</code></td>
+        <td th:text="${w.min}">0</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="ops-h2">Turns and writes</h2>
+  <p class="net-note">
+    <span th:text="${turns.count} + ' turns'">0 turns</span>
+    <span th:if="${turns.failures > 0}" th:text="' · ' + ${turns.failures} + ' ended in an error'"></span>
+    · first content <b th:text="${turns.firstP50} + ' ms'">0 ms</b> median,
+    <b th:text="${turns.firstMax} + ' ms'">0 ms</b> slowest
+    · whole turn <b th:text="${turns.totalP50} + ' ms'">0 ms</b> median
+  </p>
+  <p class="net-note">
+    <span th:text="${storage.writes} + ' view writes'">0 view writes</span>
+    <span th:if="${storage.skipped > 0}" th:text="' · ' + ${storage.skipped} + ' with nothing to store'"></span>
+    · <b th:text="${storage.kb} + ' kB'">0 kB</b> on disk
+    · slowest write <b th:text="${storage.slowestMs} + ' ms'">0 ms</b>
+  </p>
+  <p class="net-note">
+    <span th:text="${attestations.approved} + ' approval(s) recorded against a package'">0 approvals</span>
+    <span th:if="${attestations.approved > 0}"
+          th:text="' · the last one against ' + ${attestations.lastHash}"></span>
+    <span th:text="' · ' + ${attestations.rejected} + ' refusal(s)'"></span>
+    <span th:if="${attestations.rejectionPercent >= 0}"
+          th:text="' (' + ${attestations.rejectionPercent} + ' % of answers said no)'"></span>
+    <span th:if="${attestations.medianReadMs >= 0}"
+          th:text="' · median read ' + ${attestations.medianReadMs} + ' ms before answering'"></span>
+    · an approval without evidence is refused, so the count and the packages agree (ADR-0016)
+  </p>
+  <p class="net-note" th:if="${policyRefusals != null and !policyRefusals.isEmpty()}">
+    <span th:text="'refused by policy: ' + ${policyRefusals}">refused by policy: {}</span>
+    · per budget (tools, calls, writes, time), from the same ledger the refusals are written to
+  </p>
+  <p class="net-note" th:if="${tainted != null and tainted.total > 0}">
+    <span th:text="${tainted.withSources} + ' of ' + ${tainted.total} + ' tool calls (' + ${tainted.share} + ' %) came after reading untrusted content'"></span>
+    <span th:if="${tainted.denied > 0}" th:text="' · ' + ${tainted.denied} + ' of those were refused by policy'"></span>
+    · recorded, not judged: the system knows the call happened after a read, not what the file meant
+  </p>
+
+  <p class="net-note">
+    <span th:text="${proposals.drafted} + ' proposal(s) drafted'">0 proposals drafted</span>
+    <span th:if="${proposals.drafted > 0}"
+          th:text="' · the last one rested on ' + ${proposals.lastEvidence} + ' measurement(s)'"></span>
+    · a draft becomes work only when a person files it as a report
+  </p>
+
+  <p class="net-note">Source: <code>data/ops.db</code>, table <code>events</code> · <code>GET /api/ops/efficiency</code></p>
+</main>
+<div th:replace="~{shell :: bar('ops')}"></div>
+</body>
+</html>

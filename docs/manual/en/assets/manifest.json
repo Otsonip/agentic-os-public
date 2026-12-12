@@ -1,0 +1,82 @@
+{
+ "chat/fr-0001-home.png": {
+  "fr": "FR-0001",
+  "area": "chat",
+  "sha256": "9838e032270f6afbf3569eaa9d3b4964559fb5677e7bcc93fd63f71a03f13dc2",
+  "bytes": 995836,
+  "expect": "agentic",
+  "takenAt": "2026-12-08T13:51:49.903Z"
+ },
+ "surfaces/fr-0012-3d.png": {
+  "fr": "FR-0012",
+  "area": "surfaces",
+  "sha256": "0415abdd715069616b77d8b9b6dbdbd0ede139435593d87162bd90624ab2654a",
+  "bytes": 88506,
+  "expect": "3D",
+  "takenAt": "2026-12-08T13:51:52.932Z"
+ },
+ "agents/fr-0020-agents.png": {
+  "fr": "FR-0020",
+  "area": "agents",
+  "sha256": "a8901663084f6348985533fcf41d039b219a1a9f669b45d28c5f0260774c7727",
+  "bytes": 115929,
+  "expect": "Agents",
+  "takenAt": "2026-12-08T13:51:59.218Z"
+ },
+ "surfaces/fr-0034-docs.png": {
+  "fr": "FR-0034",
+  "area": "surfaces",
+  "sha256": "4b004a2e4e441c932d539fb7a5ed0e6ae91eef3153ba70d178139adfd196a337",
+  "bytes": 239607,
+  "expect": "Documentation",
+  "takenAt": "2026-12-08T13:52:02.299Z"
+ },
+ "tools/fr-0037-artifacts.png": {
+  "fr": "FR-0037",
+  "area": "tools",
+  "sha256": "3ffab8b016cd8b6367dd21c8827436a43bf166bebf03693db87f34b8c9ffc4b3",
+  "bytes": 140497,
+  "expect": "Artifacts",
+  "takenAt": "2026-12-08T13:52:03.714Z"
+ },
+ "chat/fr-0001-chat.png": {
+  "fr": "FR-0001",
+  "area": "chat",
+  "sha256": "c620fa2fbb073df82d8eb101b345952650cdc2edd79f5a13f9387094a7eddacd",
+  "bytes": 33531,
+  "expect": "agentic",
+  "takenAt": "2026-12-08T13:51:51.380Z"
+ },
+ "sessions/fr-0026-sessions.png": {
+  "fr": "FR-0026",
+  "area": "sessions",
+  "sha256": "2ae6c01414e20529fa05890ab0731fec12df16ffc746c67ef0dd04eab5a73894",
+  "bytes": 150826,
+  "expect": "Sessions",
+  "takenAt": "2026-12-08T13:51:56.091Z"
+ },
+ "egress/fr-0019-network.png": {
+  "fr": "FR-0019",
+  "area": "egress",
+  "sha256": "20ae884b92e32a1bb91e84fca13501eb52f01f106f4651c837aa78b77caf682d",
+  "bytes": 185169,
+  "expect": "Network",
+  "takenAt": "2026-12-08T13:51:57.776Z"
+ },
+ "reports/fr-0022-reports.png": {
+  "fr": "FR-0022",
+  "area": "reports",
+  "sha256": "5c058da8fce62b8ba0b83ac3a13a2ece2fbd026fef4ba48a25ffde16ad2c4efa",
+  "bytes": 121524,
+  "expect": "Reports",
+  "takenAt": "2026-12-08T13:52:00.776Z"
+ },
+ "context/fr-0023-context.png": {
+  "fr": "FR-0023",
+  "area": "context",
+  "sha256": "64ed4b53571dda4fd4bb95b0be9f093703018a54cbfd00448befdce3c930bd2d",
+  "bytes": 190012,
+  "expect": "Context",
+  "takenAt": "2026-12-08T13:51:54.565Z"
+ }
+}

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>agentic·os — process time</title>
+<style>
+  :root{
+    --night:#05060c; --panel:#0b0f1c;
+    --line:rgba(150,160,210,.14); --line-2:rgba(150,160,210,.26);
+    --ink:#f1f0f7; --muted:#9498b4; --dim:#8b90ad;
+    --coral:#ff4f66; --violet:#7a6cf0; --green:#4ad9a4; --amber:#f5b955;
+    --mono:"JetBrains Mono","Cascadia Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#000}
+  body{font:13px/1.5 "Inter","Segoe UI",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+
+  .frame{position:relative;width:1600px;height:1000px;overflow:hidden;
+    background:
+      radial-gradient(900px 500px at 92% -12%, rgba(122,108,240,.10), transparent 62%),
+      radial-gradient(700px 420px at 6% 108%, rgba(255,79,102,.05), transparent 58%),
+      var(--night);
+    display:grid;grid-template-columns:420px 1fr;grid-template-rows:1000px}
+
+  .chat{border-right:1px solid var(--line);padding:20px 20px 0;display:flex;flex-direction:column;gap:9px;
+        background:linear-gradient(180deg,rgba(9,12,23,.75),rgba(5,6,12,.4));overflow:hidden}
+  .who{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);margin:0}
+  .msg.user{margin-left:auto;max-width:90%}
+  .msg.user .body{background:linear-gradient(180deg,rgba(255,79,102,.13),rgba(255,79,102,.05));
+    border:1px solid rgba(255,79,102,.26);border-radius:13px 13px 4px 13px;padding:9px 12px}
+  .msg.agent .body{padding:1px 0 0;color:#dfdee9;line-height:1.55}
+  .msg.agent .body b{color:var(--ink);font-weight:600}
+  .trace{display:flex;align-items:center;gap:7px;font:10px var(--mono);color:var(--dim);
+    padding:3px 8px;border:1px solid var(--line);border-radius:7px;background:rgba(11,15,28,.6);width:max-content}
+  .trace i{width:5px;height:5px;border-radius:50%;background:var(--green)}
+  .composer{position:absolute;left:20px;right:20px;bottom:74px;border:1px solid var(--line);border-radius:12px;
+    background:rgba(11,15,28,.96);padding:10px 11px;display:flex;align-items:center;gap:9px;color:var(--dim);font-size:12.5px}
+  .composer .send{margin-left:auto;background:var(--coral);color:#1a0a10;font-weight:600;font-size:11.5px;
+    border-radius:7px;padding:5px 12px;border:0}
+
+  .surface-col{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .sbar{display:flex;align-items:center;gap:12px;padding:13px 24px 10px;border-bottom:1px solid var(--line);
+        background:rgba(9,11,20,.55)}
+  .sbar .id{font:9.5px var(--mono);letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+  .sbar .id b{color:var(--muted);font-weight:500}
+  .tabs{display:flex;gap:2px;margin-left:8px}
+  .tabs .tab{font:10px var(--mono);color:var(--dim);padding:4px 10px;border-radius:7px}
+  .tabs .tab.on{background:rgba(255,79,102,.12);color:var(--coral)}
+  .tabs .tab .n{font-size:8px;border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-left:4px}
+  .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .chip{display:flex;align-items:center;gap:6px;font:10px var(--mono);color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:rgba(8,10,18,.5)}
+  .chip i{width:5px;height:5px;border-radius:50%;background:var(--green)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .seg span{font:10px var(--mono);color:var(--dim);padding:3px 9px}
+  .seg span.on{background:rgba(255,79,102,.14);color:var(--coral)}
+
+  .surface{flex:1;min-height:0;padding:14px 24px 0;display:grid;grid-template-rows:auto auto 1fr;gap:11px}
+  .hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding-bottom:9px;border-bottom:1px solid var(--line)}
+  .eyebrow{font:9.5px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:5px}
+  .hero h1{margin:0;font-size:25px;font-weight:250;letter-spacing:-.02em;line-height:1.2}
+  .hero h1 em{font-style:normal;color:var(--coral)}
+  .hero p{margin:5px 0 0;color:var(--muted);font-size:12.5px;max-width:660px}
+  .hero .meta{display:flex;gap:18px;font:10px var(--mono);color:var(--dim);text-align:right}
+
+  .rail{display:flex;border:1px solid var(--line);border-radius:12px;background:rgba(11,15,28,.55);overflow:hidden}
+  .kpi{flex:1;padding:8px 13px;border-right:1px solid var(--line)}
+  .kpi:last-child{border-right:0}
+  .kpi .lab{font:9px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .kpi .val{display:flex;align-items:baseline;gap:5px;margin-top:2px}
+  .kpi .num{font:19px var(--mono);font-weight:500}
+  .kpi .num.coral{color:var(--coral)} .kpi .num.green{color:var(--green)} .kpi .num.amber{color:var(--amber)}
+  .kpi .hint{font-size:10px;color:var(--muted)}
+  .kpi .src{font:8.5px var(--mono);color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+  .main{display:grid;grid-template-columns:1fr 356px;gap:14px;min-height:0}
+  .col{display:flex;flex-direction:column;gap:11px;min-height:0}
+  .card{border:1px solid var(--line);border-radius:12px;background:rgba(11,15,28,.6);min-height:0;overflow:hidden}
+  .card-h{display:flex;align-items:baseline;gap:8px;padding:9px 12px 0}
+  .card-h .t{font:9px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .card-h .r{margin-left:auto;font:9.5px var(--mono);color:var(--dim)}
+  .card-b{padding:8px 12px 11px}
+  .legend{display:flex;gap:12px;padding:0 12px 8px;font:9.5px var(--mono);color:var(--dim)}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+  /* the four buckets */
+  .sb{display:grid;grid-template-columns:118px 1fr 46px;gap:9px;align-items:center;padding:4px 0}
+  .sb .nm{font-size:11.5px;color:#d9d8e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb .nm small{display:block;font:9px var(--mono);color:var(--dim)}
+  .sb .bar{height:13px;border-radius:4px;background:rgba(146,160,210,.10);display:flex;overflow:hidden}
+  .sb .bar i{display:block;height:100%}
+  .w-work{background:var(--violet)} .w-human{background:var(--coral)}
+  .w-external{background:var(--amber)} .w-queued{background:rgba(146,160,210,.30)}
+  .sb .pct{font:10px var(--mono);color:var(--muted);text-align:right}
+  .sb.tot .nm{color:var(--ink);font-weight:500}
+  .sb.tot .pct{color:var(--ink)}
+
+  .rk{display:grid;grid-template-columns:20px 1fr 60px;gap:8px;align-items:center;padding:5px 0;
+    border-bottom:1px solid rgba(150,160,210,.07);font-size:12px}
+  .rk:last-child{border-bottom:0}
+  .rk .i{font:9.5px var(--mono);color:var(--dim)}
+  .rk .n b{font-weight:500;color:#e6e5ef}
+  .rk .n small{display:block;font:9.5px var(--mono);color:var(--dim)}
+  .rk .val{font:10.5px var(--mono);text-align:right;color:var(--muted)}
+  .rk.warm .val{color:var(--amber)} .rk.hot .val{color:var(--coral)}
+  .rk .bucket{font:8.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+
+  .tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+  .tbl th{font:8.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);text-align:left;padding:3px 0}
+  .tbl td{padding:4px 0;border-top:1px solid rgba(150,160,210,.07)}
+  .tbl .r{text-align:right;font-family:var(--mono);font-size:10.5px}
+  .pos{color:var(--coral)} .neg{color:var(--green)}
+
+  .note{font:9.5px var(--mono);color:var(--dim);padding:0 12px 9px}
+  .foot{padding:8px 24px 12px;border-top:1px solid var(--line);display:flex;gap:14px;align-items:center;
+    font:9.5px var(--mono);color:var(--dim)}
+  .foot .dot{width:5px;height:5px;border-radius:50%;background:var(--green)}
+  .foot .sep{color:rgba(150,160,210,.3)}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <aside class="chat">
+    <p class="who">conversation</p>
+    <div class="msg user"><div class="body">Simulate the release pipeline: six stages, and the gate waits for a person. Show P50, where the time actually goes, and what one more day of review costs.</div></div>
+    <div class="msg agent"><div class="body">
+      Built the chain from six stages and ran <b>20 000</b> rounds with seed <b>8841</b>. Median <b>6.4 days</b>;
+      <b>2.7 of them are a person not answering yet</b> — the wait, not the work, is the critical path.
+      <br/><br/>The observed runs (n = 12) agree on the shape: review waits 1 day 8 h on average.
+    </div></div>
+    <div class="trace"><i></i>graph.load · 6 nodes · 12 ms</div>
+    <div class="trace"><i></i>sim.run · 20 000 · 38 ms</div>
+    <div class="trace"><i></i>process.stats · n = 12 observed · 6 ms</div>
+    <div class="composer">Ask, or change the view…<span class="send">Send</span></div>
+  </aside>
+
+  <section class="surface-col">
+    <div class="sbar">
+      <span class="id"><b>VIEW</b> 07 · RELEASE PIPELINE</span>
+      <div class="tabs">
+        <span class="tab">Summary</span>
+        <span class="tab on">Process<span class="n">1</span></span>
+        <span class="tab">Distribution</span>
+        <span class="tab">3D</span>
+      </div>
+      <div class="right">
+        <span class="chip"><i></i>observed n = 12 · simulated 20k</span>
+        <span class="seg"><span class="on">2D</span><span>3D</span></span>
+      </div>
+    </div>
+
+    <div class="surface">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Process time · four buckets · observed and simulated, never mixed</div>
+          <h1>A release takes <em>6.4 days</em> at the median — <em>2.7</em> of them waiting for a person</h1>
+          <p>Work, the wait for a human, the wait for something external, and the queue behind an unfinished stage are counted apart. A stage is a bottleneck in exactly one of them.</p>
+        </div>
+        <div class="meta"><div>simulated: seed 8841<br/>20 000 rounds</div><div>observed: 12 runs<br/>2026-11-24 → 12-08</div></div>
+      </div>
+
+      <div class="rail">
+        <div class="kpi"><div class="lab">P50</div><div class="val"><span class="num">6.4</span><span class="hint">days</span></div><div class="src">simulated</div></div>
+        <div class="kpi"><div class="lab">P90</div><div class="val"><span class="num coral">8.9</span><span class="hint">days</span></div><div class="src">simulated</div></div>
+        <div class="kpi"><div class="lab">Wait for a human</div><div class="val"><span class="num amber">42</span><span class="hint">% of P50</span></div><div class="src">observed n = 12</div></div>
+        <div class="kpi"><div class="lab">Throughput</div><div class="val"><span class="num green">72</span><span class="hint">% on time</span></div><div class="src">observed n = 12</div></div>
+      </div>
+
+      <div class="main">
+        <div class="col">
+          <div class="card" style="flex:0 0 236px">
+            <div class="card-h"><span class="t">Process · critical path</span>
+              <span class="r">6 stages · 7 edges · 1 parallel branch</span></div>
+            <div class="card-b" style="padding:2px 10px 0">
+              <svg viewBox="0 0 830 196" width="100%" height="188">
+                <defs>
+                  <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0 0 L8 4 L0 8 z" fill="rgba(150,160,210,.45)"/>
+                  </marker>
+                  <marker id="arc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                    <path d="M0 0 L8 4 L0 8 z" fill="#ff4f66"/>
+                  </marker>
+                </defs>
+
+                <!-- edges -->
+                <path d="M126 98 C158 98 158 40 196 40" fill="none" stroke="rgba(150,160,210,.30)" stroke-width="1.2" marker-end="url(#ar)"/>
+                <path d="M126 98 C158 98 158 156 196 156" fill="none" stroke="#ff4f66" stroke-width="1.8" marker-end="url(#arc)"/>
+                <path d="M316 156 L368 156" fill="none" stroke="#ff4f66" stroke-width="1.8" marker-end="url(#arc)"/>
+                <path d="M488 156 C520 156 520 98 556 98" fill="none" stroke="#ff4f66" stroke-width="1.8" marker-end="url(#arc)"/>
+                <path d="M316 40 C420 40 430 20 556 20" fill="none" stroke="rgba(150,160,210,.18)" stroke-width="1" stroke-dasharray="3 4"/>
+                <path d="M676 98 C706 98 714 40 744 40" fill="none" stroke="rgba(150,160,210,.30)" stroke-width="1.2" marker-end="url(#ar)"/>
+                <path d="M676 98 C706 98 714 156 744 156" fill="none" stroke="#ff4f66" stroke-width="1.8" marker-end="url(#arc)"/>
+
+                <!-- nodes -->
+                <g><rect x="8" y="71" width="118" height="54" rx="9" fill="#121830" stroke="rgba(150,160,210,.30)"/>
+                  <text x="22" y="92" fill="#f1f0f7" font-size="12">Request</text>
+                  <text x="22" y="108" fill="#6b7192" font-size="9.5" font-family="monospace">0.2 d · work</text></g>
+
+                <g><rect x="196" y="13" width="120" height="54" rx="9" fill="#121830" stroke="rgba(150,160,210,.30)"/>
+                  <text x="210" y="34" fill="#f1f0f7" font-size="12">Build</text>
+                  <text x="210" y="50" fill="#6b7192" font-size="9.5" font-family="monospace">0.9 d · work</text></g>
+
+                <g><rect x="196" y="129" width="120" height="54" rx="9" fill="#1b1526" stroke="#ff4f66" stroke-width="1.3"/>
+                  <rect x="196" y="129" width="3" height="54" rx="1.5" fill="#ff4f66"/>
+                  <text x="210" y="150" fill="#f1f0f7" font-size="12">Review gate</text>
+                  <text x="210" y="166" fill="#ff8a9a" font-size="9" font-family="monospace">1.8 d · wait: human</text></g>
+
+                <g><rect x="368" y="129" width="120" height="54" rx="9" fill="#1b1526" stroke="#ff4f66" stroke-width="1.3"/>
+                  <rect x="368" y="129" width="3" height="54" rx="1.5" fill="#ff4f66"/>
+                  <text x="382" y="150" fill="#f1f0f7" font-size="12">Approval</text>
+                  <text x="382" y="166" fill="#ff8a9a" font-size="9" font-family="monospace">0.9 d · wait: human</text></g>
+
+                <g><rect x="556" y="71" width="120" height="54" rx="9" fill="#121830" stroke="rgba(150,160,210,.30)"/>
+                  <text x="570" y="92" fill="#f1f0f7" font-size="12">Sandbox deps</text>
+                  <text x="570" y="108" fill="#6b7192" font-size="9" font-family="monospace">1.1 d · wait: external</text></g>
+
+                <g><rect x="744" y="13" width="80" height="54" rx="9" fill="#121830" stroke="rgba(150,160,210,.30)"/>
+                  <text x="758" y="34" fill="#f1f0f7" font-size="12">Tag</text>
+                  <text x="758" y="50" fill="#6b7192" font-size="9" font-family="monospace">0.1 d</text></g>
+
+                <g><rect x="744" y="129" width="80" height="54" rx="9" fill="#1b1526" stroke="#ff4f66" stroke-width="1.3"/>
+                  <rect x="744" y="129" width="3" height="54" rx="1.5" fill="#ff4f66"/>
+                  <text x="758" y="150" fill="#f1f0f7" font-size="12">Ship</text>
+                  <text x="758" y="166" fill="#ff8a9a" font-size="9" font-family="monospace">0.3 d · work</text></g>
+              </svg>
+            </div>
+            <div class="legend">
+              <span><i style="background:var(--coral)"></i>critical path</span>
+              <span><i style="background:rgba(150,160,210,.35)"></i>parallel</span>
+              <span><i style="background:var(--violet)"></i>work</span>
+              <span><i style="background:var(--amber)"></i>wait: external</span>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1">
+            <div class="card-h"><span class="t">Where the time goes</span><span class="r">one scale: 100 % = 6.4 d · simulated</span></div>
+            <div class="card-b" style="padding-top:2px">
+              <div class="sb"><span class="nm">Review gate<small>wait: human</small></span>
+                <span class="bar"><i class="w-human" style="width:28%"></i></span>
+                <span class="pct">1.8 d</span></div>
+              <div class="sb"><span class="nm">Sandbox deps<small>wait: external</small></span>
+                <span class="bar"><i class="w-external" style="width:17%"></i></span>
+                <span class="pct">1.1 d</span></div>
+              <div class="sb"><span class="nm">Approval<small>wait: human</small></span>
+                <span class="bar"><i class="w-human" style="width:14%"></i></span>
+                <span class="pct">0.9 d</span></div>
+              <div class="sb"><span class="nm">Build<small>work</small></span>
+                <span class="bar"><i class="w-work" style="width:14%"></i></span>
+                <span class="pct">0.9 d</span></div>
+              <div class="sb"><span class="nm">Ship<small>work</small></span>
+                <span class="bar"><i class="w-work" style="width:5%"></i></span>
+                <span class="pct">0.3 d</span></div>
+              <div class="sb"><span class="nm">Request<small>work</small></span>
+                <span class="bar"><i class="w-work" style="width:3%"></i></span>
+                <span class="pct">0.2 d</span></div>
+              <div class="sb tot"><span class="nm">Total<small>6 stages</small></span>
+                <span class="bar"><i class="w-human" style="width:42%"></i><i class="w-external" style="width:17%"></i><i class="w-work" style="width:25%"></i><i class="w-queued" style="width:16%"></i></span>
+                <span class="pct">6.4 d</span></div>
+            </div>
+            <div class="note">wait: human 2.7 d · wait: external 1.1 d · work 1.6 d · queued 1.0 d</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card">
+            <div class="card-h"><span class="t">Bottlenecks</span><span class="r">share of elapsed</span></div>
+            <div class="card-b" style="padding-top:3px">
+              <div class="rk hot"><span class="i">01</span>
+                <span class="n"><b>Review gate</b><small>a person does not answer</small><span class="bucket">wait: human</span></span>
+                <span class="val">28 %</span></div>
+              <div class="rk warm"><span class="i">02</span>
+                <span class="n"><b>Sandbox deps</b><small>an approval outside the team</small><span class="bucket">wait: external</span></span>
+                <span class="val">17 %</span></div>
+              <div class="rk warm"><span class="i">03</span>
+                <span class="n"><b>Approval</b><small>the second gate, same person</small><span class="bucket">wait: human</span></span>
+                <span class="val">14 %</span></div>
+              <div class="rk"><span class="i">04</span>
+                <span class="n"><b>Build</b><small>the stage itself</small><span class="bucket">work</span></span>
+                <span class="val">14 %</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="t">If review takes a day longer</span><span class="r">$ bound</span></div>
+            <div class="card-b" style="padding-top:4px">
+              <div style="display:flex;align-items:center;gap:8px;font:10.5px var(--mono);color:var(--muted)">
+                <span style="flex:1">Review wait <b style="color:var(--ink)">+1 d</b></span>
+                <span class="bar" style="display:flex;width:150px;height:9px;border-radius:4px;background:rgba(146,160,210,.12);overflow:hidden">
+                  <i class="w-human" style="width:78%"></i></span>
+                <span style="width:44px;text-align:right;color:var(--coral)">+18 %</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;font:10.5px var(--mono);color:var(--muted);margin-top:7px">
+                <span style="flex:1">A second reviewer <b style="color:var(--ink)">2</b></span>
+                <span class="bar" style="display:flex;width:150px;height:9px;border-radius:4px;background:rgba(146,160,210,.12);overflow:hidden">
+                  <i class="w-human" style="width:41%"></i></span>
+                <span style="width:44px;text-align:right;color:var(--green)">−9 %</span>
+              </div>
+              <div class="note" style="padding:8px 0 0"><i style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--green);margin-right:5px"></i>recomputed from the simulator · 42 ms · no model call</div>
+            </div>
+          </div>
+
+          <div class="card" style="flex:1">
+            <div class="card-h"><span class="t">Scenarios</span><span class="r">Δ vs. current</span></div>
+            <div class="card-b">
+              <table class="tbl">
+                <tr><th>Scenario</th><th class="r">P50</th><th class="r">Wait: human</th><th class="r">Δ</th></tr>
+                <tr><td>Current</td><td class="r">6.4 d</td><td class="r">2.7 d</td><td class="r" style="color:var(--dim)">—</td></tr>
+                <tr><td>Review +1 d</td><td class="r">7.8 d</td><td class="r">3.7 d</td><td class="r pos">+1.4</td></tr>
+                <tr><td>Two reviewers</td><td class="r">5.9 d</td><td class="r">1.9 d</td><td class="r neg">−0.5</td></tr>
+                <tr><td>Deps pre-approved</td><td class="r">5.4 d</td><td class="r">2.7 d</td><td class="r neg">−1.0</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot"><span class="dot"></span><span>observed n = 12</span><span class="sep">·</span>
+      <span>simulated 20 000, seed 8841</span><span class="sep">·</span>
+      <span>a number below n = 5 says “too few runs”</span>
+      <span style="margin-left:auto">the two are never averaged</span></div>
+  </section>
+</div>
+</body>
+</html>

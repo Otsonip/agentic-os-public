@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The OS anchor. Never generated, never coverable: it owns navigation and the way out.
+     The fragment is the wrapper, not the <nav>: the palette and its scripts have to travel with
+     the bar, otherwise the search button opens nothing. -->
+<div th:fragment="bar(active)" xmlns:th="http://www.thymeleaf.org">
+<nav class="osbar">
+  <div class="osbar-left">
+    <a class="osb-btn" th:classappend="${active == 'home'} ? ' on'" th:href="@{/}"
+       th:text="#{shell.nav.home}">Aloitus</a>
+  </div>
+  <div class="osbar-mid">
+    <button class="osb-search" type="button" onclick="openPalette()"
+            th:attr="aria-label=#{shell.search.placeholder}">
+      <span th:text="#{shell.search.placeholder}">Search views and commands…</span><kbd id="osb-kbd">Ctrl K</kbd>
+    </button>
+  </div>
+  <div class="osbar-right">
+    <button class="osb-btn osb-stop" id="osb-stop" type="button" onclick="abortTurn()"
+            th:text="#{chat.abort}">Stop</button>
+    <span class="osb-provider" th:classappend="${provider != null and #strings.startsWith(provider, 'stub')} ? ' demo'"
+          th:text="${provider != null and #strings.startsWith(provider, 'stub')} ? 'demo' : (${provider} ?: 'none')"
+          th:title="${provider} ?: 'none'">none</span>
+    <a class="osb-btn ghost" th:href="@{/network}" th:text="#{shell.nav.network}">Verkko</a>
+    <a class="osb-btn ghost" th:href="@{/context}" th:text="#{shell.nav.context}">Konteksti</a>
+    <a class="osb-btn ghost" th:href="@{/sessions}" th:text="#{shell.nav.sessions}">Sessiot</a>
+    <a class="osb-btn ghost" th:href="@{/ops}" th:text="#{shell.nav.ops}">Tehokkuus</a>
+    <a class="osb-btn ghost" th:href="@{/settings}" th:text="#{shell.nav.settings}">Asetukset</a>
+    <!-- Language: two submits, one name. The one clicked wins, so no JavaScript is needed. -->
+    <form class="langswitch" th:action="@{/lang}" method="post"
+          th:attr="aria-label=#{shell.language}">
+      <input type="hidden" name="next" th:value="${#httpServletRequest != null ? #httpServletRequest.requestURI : '/'}"/>
+      <button class="osb-btn ghost" type="submit" name="lang" value="fi"
+              th:classappend="${#locale.language == 'fi'} ? ' on'" title="Suomi">FI</button>
+      <button class="osb-btn ghost" type="submit" name="lang" value="en"
+              th:classappend="${#locale.language == 'en'} ? ' on'" title="English">EN</button>
+    </form>
+    <form class="osb-form" th:action="@{/logout}" method="post">
+      <button class="osb-btn osb-user" type="submit" th:text="${user} ?: 'dev'"
+              th:title="${user} ?: 'dev'">dev</button>
+    </form>
+    <button class="osb-min" type="button" onclick="toggleOsbar()"
+            th:attr="title=#{shell.collapse},aria-label=#{shell.collapse},data-collapse=#{shell.collapse},data-expand=#{shell.expand}">›</button>
+  </div>
+</nav>
+<script>
+  function applyMini(bar, mini) {
+    bar.classList.toggle('mini', mini);
+    const btn = bar.querySelector('.osb-min');
+    if (!btn) return;
+    // The glyph points where the bar goes next, and the label says what the click does.
+    btn.textContent = mini ? '‹' : '›';
+    const label = mini ? btn.dataset.expand : btn.dataset.collapse;
+    if (label) {
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+    }
+  }
+  function toggleOsbar() {
+    const bar = document.querySelector('.osbar');
+    if (!bar) return;
+    const mini = !bar.classList.contains('mini');
+    applyMini(bar, mini);
+    try { localStorage.setItem('agentic.osbar.mini', mini ? '1' : '0'); } catch (e) {}
+  }
+  function xsrf() {
+    const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function abortTurn() {
+    fetch('/api/abort', { method: 'POST', headers: { 'X-XSRF-TOKEN': xsrf() } }).catch(function () {});
+  }
+  try {
+    if (localStorage.getItem('agentic.osbar.mini') === '1') {
+      document.addEventListener('DOMContentLoaded', function () {
+        const bar = document.querySelector('.osbar');
+        if (bar) applyMini(bar, true);
+      });
+    }
+  } catch (e) {}
+
+  // A collapsed pill has one meaning, so the whole surface expands it — padding and border
+  // included, not just the glyph. The button keeps its own handler for keyboard users.
+  document.addEventListener('DOMContentLoaded', function () {
+    const bar = document.querySelector('.osbar');
+    if (!bar) return;
+    bar.addEventListener('click', function (e) {
+      if (!bar.classList.contains('mini')) return;
+      if (e.target.closest('.osb-min')) return;
+      toggleOsbar();
+    });
+  });
+</script>
+<div id="palette" class="palette" hidden th:attr="data-empty=#{palette.empty}">
+  <div class="palette-box" role="dialog" th:attr="aria-label=#{shell.search.placeholder}">
+    <input id="palette-input" type="text" th:attr="placeholder=#{shell.search.placeholder}"
+           autocomplete="off" spellcheck="false"/>
+    <ul id="palette-list" role="listbox"></ul>
+    <div class="palette-foot" th:text="#{shell.search.footer}">↑↓ valitse · Enter avaa · Esc sulkee</div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var items = [];
+    var active = 0;
+    var loaded = false;
+
+    // Actions live in the palette next to navigation, because "report a bug" is a place you go —
+    // and because the palette is the one search box a person already knows.
+    var actions = [
+      { kind: 'report', label: 'Report a bug', hint: 'tilanne + kuva', action: 'bug' },
+      { kind: 'report', label: 'Request a feature', hint: 'idea + tilanne', action: 'feature' },
+      { kind: 'report', label: 'Ask a question', hint: 'ask about the system', action: 'question' }
+    ];
+
+    function runAction(a) {
+      window.closePalette();
+      if (window.openReportDialog) window.openReportDialog(a);
+    }
+
+    function el(id) { return document.getElementById(id); }
+
+    function render() {
+      var q = el('palette-input').value.trim().toLowerCase();
+      var list = el('palette-list');
+      var filtered = actions.concat(items).filter(function (it) {
+        if (!q) return true;
+        return (it.label + ' ' + it.hint + ' ' + it.kind).toLowerCase().indexOf(q) >= 0;
+      });
+      active = Math.min(active, Math.max(0, filtered.length - 1));
+      list.innerHTML = filtered.map(function (it, i) {
+        return '<li role="option" class="' + (i === active ? 'on' : '') + '" data-url="' + encodeURI(it.url || '') + '"' +
+          (it.action ? ' data-action="' + it.action + '"' : '') + '>' +
+          '<span class="p-kind">' + it.kind + '</span>' +
+          '<span class="p-label">' + it.label + '</span>' +
+          '<span class="p-hint">' + it.hint + '</span></li>';
+      }).join('') || '<li class="p-empty">' + (el('palette').getAttribute('data-empty') || '') + '</li>';
+      window.__paletteFiltered = filtered;
+      list.querySelectorAll('li[data-url]').forEach(function (li) {
+        li.addEventListener('click', function () {
+          var a = li.getAttribute('data-action');
+          if (a) { runAction(a); return; }
+          location.href = decodeURI(li.getAttribute('data-url'));
+        });
+      });
+    }
+
+    window.openPalette = function () {
+      el('palette').hidden = false;
+      el('palette-input').value = '';
+      el('palette-input').focus();
+      if (!loaded) {
+        fetch('/api/palette').then(function (r) { return r.json(); }).then(function (data) {
+          items = data.items || [];
+          loaded = true;
+          render();
+        }).catch(function () { items = []; render(); });
+      } else {
+        render();
+      }
+    };
+
+    window.closePalette = function () { el('palette').hidden = true; };
+
+    // Ctrl/Cmd+K is the palette key. In a plain browser tab Chrome/Edge grab it
+    // for the address bar, so Ctrl/Cmd+Shift+P (and F for Firefox, where P is
+    // the private-window shortcut) and "/" — while not typing — are aliases.
+    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    var kbdEl = el('osb-kbd');
+    if (kbdEl) kbdEl.textContent = mac ? '⌘ K' : 'Ctrl K';
+
+    // The bar shows a state, not a model id: "auto·free·scaledown/toolcall:free"
+    // collapses to its first token, the full string stays in the tooltip.
+    (function tidyBar() {
+      var prov = document.querySelector('.osb-provider');
+      if (prov) {
+        var full = prov.textContent.trim();
+        prov.title = full;
+        var short = full.split(/[·|/]/)[0].trim();
+        if (short && short !== full) prov.textContent = short;
+      }
+      var user = document.querySelector('.osb-user');
+      if (user) {
+        var name = user.textContent.trim();
+        var initials = name.slice(0, 2).toUpperCase();
+        user.textContent = initials;
+        user.title = name;
+      }
+    })();
+
+    document.addEventListener('keydown', function (e) {
+      var open = !el('palette').hidden;
+      var cmd = e.ctrlKey || e.metaKey;
+      var t = e.target || {};
+      var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') || t.isContentEditable;
+      var hit = (cmd && (e.key === 'k' || e.key === 'K'))
+             || (cmd && e.shiftKey && (e.key === 'p' || e.key === 'P'))
+             || (cmd && e.shiftKey && (e.key === 'f' || e.key === 'F'))
+             || (!open && !typing && !cmd && e.key === '/');
+      if (hit) {
+        e.preventDefault();
+        open ? window.closePalette() : window.openPalette();
+        return;
+      }
+      if (!open) return;
+      if (e.key === 'Escape') { e.preventDefault(); window.closePalette(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); active++; render(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); render(); }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var list = window.__paletteFiltered || [];
+        if (list[active] && list[active].action) { runAction(list[active].action); return; }
+        if (list[active]) location.href = list[active].url;
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var input = el('palette-input');
+      if (input) input.addEventListener('input', function () { active = 0; render(); });
+      var overlay = el('palette');
+      if (overlay) overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) window.closePalette();
+      });
+    });
+  })();
+</script>
+<!-- The report collector travels with the bar, so every page that has navigation can be reported:
+     a page that cannot describe itself is exactly the page you need to report. -->
+<script src="/report.js"></script>
+<script src="/report-dialog.js"></script>
+</div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>agentic·os — integrations, broker, sandbox, gateway</title><style>
+:root{--bg:#0b0b0e;--panel:#14141a;--line:#2a2a33;--text:#e8e8ef;--muted:#9a9aa5;--accent:#e0554a;--ok:#4ea86b;--warn:#d99a3d;--blue:#5b8def}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:32px 28px 44px}h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 24px}h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:28px 0 12px}
+.flow{display:flex;align-items:stretch}.node{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:128px;flex:1}
+.node .t{font-weight:600;font-size:12px;margin-bottom:3px}.node .d{font-size:10.8px;color:var(--muted);line-height:1.35}
+.node.done{border-color:#2f5a3f}.node.next{border-top:2px dashed var(--warn)}.node.gate{border-color:var(--blue)}.node.deny{border-color:var(--accent)}
+.arrow{display:flex;align-items:center;justify-content:center;width:30px;color:var(--muted);flex:0 0 30px}
+.tag{display:inline-block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:4px;border:1px solid var(--line);color:var(--muted);margin-bottom:5px}
+.tag.g{border-color:#2f5a3f;color:#7fc79a}.tag.w{border-color:#5a4a2f;color:#e0b877}.tag.b{border-color:#2f4370;color:#8fadf0}
+.note{font-size:11.5px;color:var(--muted);margin-top:9px}.note b{color:var(--text)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+code{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#c9d3ff}
+.col{display:flex;flex-direction:column;gap:8px;flex:1}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.legend{font-size:11px;color:var(--muted)}.sw{display:inline-block;width:24px;border-top:2px solid var(--ok);vertical-align:middle;margin:0 6px}
+.swd{display:inline-block;width:24px;border-top:2px dashed var(--warn);vertical-align:middle;margin:0 6px}
+</style></head><body><div class="wrap">
+<h1>Integrations, broker, sandbox and gateway</h1>
+<p class="sub">One diagram per route by which the system touches the outside world. Every route has a gate that can say no.</p>
+
+<h2>1 · GitHub read: tool → broker → egress policy → API</h2>
+<div class="flow">
+<div class="node"><span class="tag">model</span><div class="t">tool call</div><div class="d"><code>int.read{action:"repo.get"}</code><br>offered names only</div></div>
+<div class="arrow">→</div>
+<div class="node gate"><span class="tag b">gate 1</span><div class="t">IntegrationRegistry</div><div class="d">is the action <b>declared</b>?<br>parameters are a closed set</div></div>
+<div class="arrow">→</div>
+<div class="node gate"><span class="tag b">gate 2</span><div class="t">EgressPolicy</div><div class="d">exact host + port<br><code>for=broker</code> · default DENY<br><b>before</b> the token</div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">IntegrationBroker</div><div class="d">reads token from <code>tokenEnv</code><br>adds Authorization<br>writes an audit line</div></div>
+<div class="arrow">→</div>
+<div class="node done"><div class="t">api.github.com:443</div><div class="d">HTTPS, TLS terminated at the gateway<br>host + port visible</div></div>
+</div>
+<p class="note"><b>Why this order:</b> the policy is asked before the token, so a forbidden host answers <code>403 egress denied</code>, not <code>no token</code>. The token never passes through the model and never reaches a log — only <code>sha256:&lt;8&gt;</code>.</p>
+
+<h2>2 · GitHub write: the same route plus a write gate</h2>
+<div class="flow">
+<div class="node"><div class="t">tool call</div><div class="d"><code>int.write{action:"issue.create"}</code></div></div>
+<div class="arrow">→</div>
+<div class="node gate"><span class="tag b">gate</span><div class="t">PolicyGuard</div><div class="d">role + area + risk<br><code>integration:github</code> write</div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">… the rest</div><div class="d">registry → policy → broker → API</div></div>
+</div>
+<p class="note"><b>A write is not a separate mechanism</b>, only the same pipeline with one more gate. That is why a new integration is a declaration, not a class.</p>
+
+<h2>3 · Sandbox: a free playground behind one transparent exit</h2>
+<div class="flow">
+<div class="node"><div class="t">sandbox.exec</div><div class="d">maven · pip · git · python<br><b>no proxy settings</b></div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">container</div><div class="d">own FS, no NET_ADMIN<br>default route only to the gateway</div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">redirect</div><div class="d">tcp 80/443 → 3128<br>the program does not know</div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">gateway (MITM)</div><div class="d">own CA in the trust store<br>host · method · path · status<br>allowlist + SSRF guard</div></div>
+<div class="arrow">→</div>
+<div class="col">
+<div class="node done"><div class="t">allowed → forward</div><div class="d">response back into the container<br>audit: bytes, ms, verdict</div></div>
+<div class="node deny"><div class="t">anything else → DENY</div><div class="d">cut before it leaves<br>+ an audit line</div></div>
+</div>
+</div>
+<p class="note"><b>Inside the container the network looks normal.</b> No <code>HTTP_PROXY</code>, no settings — only a route that leads to the gateway. That is why <code>mvn</code>, <code>pip</code> and your own Java code work unconfigured, and why <b>all</b> egress is readable: the gateway terminates TLS with its own CA. UDP and raw TCP without a host never pass (ADR-0013).</p>
+
+<h2>4 · Sandbox dependency: request → approval → lockfile → build</h2>
+<div class="flow">
+<div class="node"><div class="t">sandbox.deps.request</div><div class="d">package, version, <b>reason</b></div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">queue</div><div class="d"><code>data/sandbox-deps.json</code><br>state: pending</div></div>
+<div class="arrow">→</div>
+<div class="node"><span class="tag">human</span><div class="t">approve / reject</div><div class="d">only pending can be decided</div></div>
+<div class="arrow">→</div>
+<div class="node done"><div class="t">sandbox/deps.lock</div><div class="d">exactly one line<br>the build reads this</div></div>
+<div class="arrow">→</div>
+<div class="node"><div class="t">image</div><div class="d">hash checked before and after<br>a build cannot rewrite its input</div></div>
+</div>
+<p class="note"><b>Three states never merged:</b> requested (data) · approved (lockfile) · installed (a rebuilt image). The tool cannot reach the third — a sandbox that installs by itself can install anything.</p>
+
+<h2>5 · Gates and their order</h2>
+<table>
+<tr><th>#</th><th>Gate</th><th>Question</th><th>Refusal</th></tr>
+<tr><td>1</td><td>Offered tool list</td><td>is the name on this turn's list</td><td><code>unknown tool</code> + the allowed names</td></tr>
+<tr><td>2</td><td>Schema + repair budget</td><td>are the arguments valid</td><td>broken rule + example + attempt n/4</td></tr>
+<tr><td>3</td><td>PolicyGuard</td><td>may this role write to this area</td><td>one answer for "you may not" (API 403 / page redirect)</td></tr>
+<tr><td>4</td><td>IntegrationRegistry</td><td>is the action declared and are the parameters allowed</td><td><code>action not declared</code></td></tr>
+<tr><td>5</td><td>EgressPolicy</td><td>is host+port allowlisted, and for whom</td><td><code>403 egress denied</code> (before the token)</td></tr>
+<tr><td>6</td><td>Gateway (sandbox)</td><td>SSRF, token, idle and byte limits</td><td><code>DENY host:port</code> + audit</td></tr>
+<tr><td>7</td><td>Approval / TTL grant</td><td>has a human opened this window</td><td>a card: approve / deny, time-limited</td></tr>
+</table>
+
+<h2>6 · Integration tools: declarations, not classes</h2>
+<div class="grid2">
+<div><table>
+<tr><th>Layer</th><th>Where</th></tr>
+<tr><td>Declaration</td><td><code>app/src/main/resources/integrations.json</code></td></tr>
+<tr><td>Registry</td><td><code>IntegrationRegistry</code> (provider + action + host + path + params)</td></tr>
+<tr><td>Execution</td><td><code>IntegrationBroker</code> (token, audit, policy)</td></tr>
+<tr><td>What the model sees</td><td>two generic tools: <code>int.read</code>, <code>int.write</code></td></tr>
+</table>
+<p class="note">A new GitHub capability is one JSON line, not a new Java class. That is why the tool catalog does not grow with every API endpoint.</p></div>
+<div><table>
+<tr><th>Example</th><th>What happens</th></tr>
+<tr><td><code>repo.get</code></td><td>GET /repos/{owner}/{repo} → JSON back to the model</td></tr>
+<tr><td><code>issues.list</code></td><td>GET /repos/…/issues?state=open → a list</td></tr>
+<tr><td><code>issue.create</code></td><td>POST /repos/…/issues, body from a closed set</td></tr>
+</table>
+<p class="note"><b>git commands do not go through the broker</b>: they are commands inside the sandbox, and their network goes through the gateway only if that is separately allowed. Two routes, two gates, on purpose.</p></div>
+</div>
+</div></body></html>

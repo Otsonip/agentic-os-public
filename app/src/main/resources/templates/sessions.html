@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>agentic·os — sessions</title>
+  <link rel="stylesheet" href="/app.css"/>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body class="page">
+  <main class="wrap">
+    <header class="rpt-head">
+      <h1 th:text="#{sessions.title}">Sessions</h1>
+      <p class="muted" th:text="${summary}">0 sessions</p>
+    </header>
+
+    <p class="net-note" th:text="#{sessions.note}">
+      Conversations and what they cost: the transcript from `memory/`, the models and the context from `context.log`.
+    </p>
+
+    <div class="empty" th:if="${#lists.isEmpty(rows)}" th:text="#{sessions.empty}">No sessions yet.</div>
+
+    <div class="sess-head" th:unless="${#lists.isEmpty(rows)}" aria-hidden="true">
+      <span th:text="#{sessions.col.time}">Aika</span>
+      <span th:text="#{sessions.col.id}">Session</span>
+      <span th:text="#{sessions.col.ask}">The first question</span>
+      <span th:text="#{sessions.col.turns}">Viestit</span>
+      <span th:text="#{sessions.col.calls}">Kutsut</span>
+      <span th:text="#{sessions.col.compacted}">Tiivistys</span>
+      <span th:text="#{sessions.col.models}">Mallit</span>
+    </div>
+
+    <ul class="net-list sess-list" th:unless="${#lists.isEmpty(rows)}">
+      <li class="net-row sess-row" th:each="r : ${rows}" th:classappend="${openId != null and openId == r.id} ? ' open'">
+        <a class="sess-link" th:href="@{/sessions(id=${r.id})}">
+          <span class="net-when" th:text="${r.when}">2026-12-07 08:30</span>
+          <span class="sess-id" th:text="${r.short}">71CC07E2A2FD</span>
+          <span class="net-target" th:text="${r.ask}">first question…</span>
+          <span class="net-actor" th:text="${r.turns} + ' ' + #{sessions.turns}">4 turns</span>
+          <span class="net-actor" th:text="${r.calls} + ' ' + #{sessions.calls}">12 calls</span>
+          <span class="net-reason" th:if="${r.compacted > 0}" th:text="#{sessions.compacted} + ' ' + ${r.compacted} + '×'">compact 1×</span>
+          <span class="net-reason" th:unless="${r.compacted > 0}">—</span>
+          <span class="net-reason" th:text="${r.models}">model</span>
+        </a>
+      </li>
+    </ul>
+
+    <section th:if="${openId != null}" class="sess-open">
+      <h2 th:text="#{sessions.transcript}">Keskustelu</h2>
+      <ul class="sess-turns">
+        <li th:each="t : ${turns}" th:classappend="${t.role}" class="sess-turn">
+          <span class="sess-role" th:text="${t.role}">user</span>
+          <span class="sess-text" th:text="${t.text}">…</span>
+          <span class="net-when" th:text="${t.when}">08:30</span>
+        </li>
+      </ul>
+
+      <h2 th:text="#{sessions.callsTitle}">Mallikutsut</h2>
+      <ul class="sess-turns">
+        <li th:each="c : ${calls}" class="sess-turn call">
+          <span class="net-when" th:text="${c.when}">08:30</span>
+          <span class="sess-text" th:text="${c.model} + ' · ' + ${c.prompt} + '/' + ${c.budget} + ' tok'">model</span>
+          <span class="net-actor" th:text="${c.compacted} ? #{context.yes} : #{context.no}">no</span>
+        </li>
+      </ul>
+    </section>
+  </main>
+  <div th:replace="~{shell :: bar('sessions')}"></div>
+</body>
+</html>

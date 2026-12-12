@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>agentic·os — network</title>
+  <link rel="stylesheet" href="/app.css"/>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body class="page">
+  <main class="wrap">
+    <header class="rpt-head">
+      <h1 th:text="#{network.title}">Verkko</h1>
+      <p class="muted" th:text="${summary}">0 events</p>
+    </header>
+
+    <p class="net-note" th:text="#{network.note}">
+      Every line is written by the component that made the decision, not by the caller.
+    </p>
+
+    <section class="net-grants" th:unless="${#lists.isEmpty(grants)}">
+      <h2 th:text="#{network.grants.title}">Voimassa olevat luvat</h2>
+      <ul>
+        <li th:each="g : ${grants}" class="net-grant-row">
+          <span class="net-grant-what" th:text="${g.host} + ':' + ${g.port}">host:443</span>
+          <span class="net-grant-meta" th:text="${g.sandbox} + ' · ' + ${g.minutesLeft} + ' min'">sbx-1 · 15 min</span>
+          <button type="button" class="net-revoke" th:text="#{network.revoke}"
+                  th:attr="data-revoke-host=${g.host},data-revoke-port=${g.port}">Peru</button>
+        </li>
+      </ul>
+    </section>
+
+    <div class="empty" th:if="${#lists.isEmpty(rows)}" th:text="#{network.empty}">
+      Nothing has left the machine yet.
+    </div>
+
+    <div class="net-head" th:unless="${#lists.isEmpty(rows)}" aria-hidden="true">
+      <span th:text="#{network.col.time}">Aika</span>
+      <span th:text="#{network.col.kind}">Tyyppi</span>
+      <span th:text="#{network.col.actor}">Actor</span>
+      <span th:text="#{network.col.target}">Kohde</span>
+      <span th:text="#{network.col.verdict}">Verdict</span>
+      <span th:text="#{network.col.bytes}">Tavut</span>
+      <span th:text="#{network.col.reason}">Syy</span>
+    </div>
+
+    <ul class="net-list" th:unless="${#lists.isEmpty(rows)}">
+      <li class="net-row" th:each="r : ${rows}" th:classappend="${r.denied} ? ' denied'">
+        <span class="net-when" th:text="${r.when}">12-06 20:26:07</span>
+        <span class="net-kind" th:classappend="${r.kind}" th:text="${r.kind}">tool</span>
+        <span class="net-actor" th:text="${r.actor}">agent</span>
+        <span class="net-target" th:text="${r.target}">api.github.com:443</span>
+        <span class="net-verdict" th:text="${r.verdict}">allow</span>
+        <span class="net-bytes" th:text="${r.bytes}">0</span>
+        <span class="net-reason" th:text="${r.reason}" th:title="${r.reason}">—</span>
+        <span class="net-act" th:if="${r.approvable}">
+          <button type="button" class="net-grant" th:text="#{network.approve}"
+                  th:attr="data-grant-host=${r.host},data-grant-port=${r.port},data-grant-sandbox=${r.actor}">Allow for 15 min</button>
+        </span>
+      </li>
+    </ul>
+  </main>
+  <script src="/net.js"></script>
+  <div th:replace="~{shell :: bar('network')}"></div>
+</body>
+</html>

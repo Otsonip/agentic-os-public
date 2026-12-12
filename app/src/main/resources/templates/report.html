@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="'agentic·os — ' + ${report.title}">report</title>
+  <link rel="stylesheet" href="/app.css"/>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body class="page">
+  <main class="wrap">
+    <p class="rpt-back"><a href="/reports">← reports</a></p>
+
+    <header class="rpt-head">
+      <h1 th:text="${report.title}">title</h1>
+      <p class="muted">
+        <span class="rpt-kind" th:classappend="${report.kind}" th:text="${report.kind}">bug</span>
+        <span th:text="${report.source}">human</span> ·
+        <span th:text="${report.id}">id</span> ·
+        <time th:text="${report.createdAt}">time</time>
+      </p>
+    </header>
+
+    <section class="rpt-card" th:if="${report.body != null and !report.body.isBlank()}">
+      <h2>What was said</h2>
+      <p th:text="${report.body}">body</p>
+    </section>
+
+    <section class="rpt-card" th:if="${report.shot != null}">
+      <h2>Screenshot</h2>
+      <img class="rpt-shot" th:src="@{'/api/reports/' + ${report.id} + '/shot'}" alt="screenshot"/>
+      <p class="muted" th:if="${report.region != null}"
+         th:text="'Box: ' + ${report.region.x} + ',' + ${report.region.y} + ' ' + ${report.region.w} + '×' + ${report.region.h} + ' px'">
+        box
+      </p>
+    </section>
+
+    <section class="rpt-card">
+      <h2>Situation</h2>
+      <dl class="rpt-kv">
+        <dt>route</dt><dd th:text="${report.route}">/chat</dd>
+        <dt>viewport</dt><dd th:text="${report.viewport != null ? report.viewport.w + '×' + report.viewport.h : '—'}">—</dd>
+        <dt>build</dt><dd th:text="${report.build != null ? report.build.gitSha : '—'}">—</dd>
+        <dt>session</dt><dd th:text="${report.run != null and report.run.sessionId != null ? report.run.sessionId : '—'}">—</dd>
+        <dt>graph</dt><dd th:text="${report.run != null and report.run.graphId != null ? report.run.graphId : '—'}">—</dd>
+        <dt>surface</dt><dd th:text="${report.run != null and report.run.surfaceId != null ? report.run.surfaceId : '—'}">—</dd>
+        <dt>asked</dt><dd th:text="${report.run != null and report.run.lastUserMessage != null ? report.run.lastUserMessage : '—'}">—</dd>
+      </dl>
+    </section>
+
+    <section class="rpt-card" th:if="${features != null and !#lists.isEmpty(features)}">
+      <h2>Produced</h2>
+      <ul class="rpt-trace">
+        <li th:each="f : ${features}">
+          <span class="ok">✓</span>
+          <code th:text="${f}">FR-0038</code>
+          <span class="muted">the register row this request became</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="rpt-card" th:if="${!#lists.isEmpty(report.trace)}">
+      <h2>Tool trace</h2>
+      <ul class="rpt-trace">
+        <li th:each="t : ${report.trace}" th:classappend="${t.ok} ? '' : 'err'">
+          <code th:text="${t.name}">tool</code>
+          <span th:text="${t.ok} ? 'ok' : 'FAILED'">ok</span>
+          <span class="muted" th:text="${t.ms} + ' ms'">0 ms</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="rpt-card">
+      <h2>Work</h2>
+      <p th:if="${work != null}">
+        Opened as <code th:text="${work.id}">work-id</code> — brief:
+        <code th:text="'data/work/' + ${work.brief}">brief</code>
+      </p>
+      <p th:if="${work == null}">
+        <button class="report-send" type="button" id="open-work"
+                th:attr="data-report=${report.id}">Open as work</button>
+        <span class="muted" id="open-work-status"></span>
+      </p>
+    </section>
+  </main>
+  <div th:replace="~{shell :: bar('')}"></div>
+  <script>
+    (function () {
+      var btn = document.getElementById('open-work');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var status = document.getElementById('open-work-status');
+        status.textContent = 'Opening…';
+        var token = (document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/) || [])[1] || '';
+        fetch('/api/reports/' + encodeURIComponent(btn.getAttribute('data-report')) + '/open',
+              { method: 'POST', credentials: 'same-origin',
+                headers: { 'X-XSRF-TOKEN': decodeURIComponent(token) } })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.ok) { status.textContent = 'Opened as ' + d.id + ' — brief ' + d.brief; btn.remove(); }
+            else { status.textContent = 'Not opened: ' + (d.error || 'unknown'); }
+          })
+          .catch(function () { status.textContent = 'Not opened: request failed.'; });
+      });
+    })();
+  </script>
+</body>
+</html>
