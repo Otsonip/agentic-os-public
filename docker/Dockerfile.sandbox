@@ -1,0 +1,24 @@
+# The sandbox: a place to run commands, with no way out of its own.
+#
+# The image has what a command needs and nothing that reaches the network: no
+# proxy configuration baked in (the harness passes HTTP(S)_PROXY per run), no
+# package manager with a route out, no shell history.
+#
+#   docker build -f docker/Dockerfile.sandbox -t agentic-os/sandbox:0.1.0 docker/
+#
+# Run it on an --internal network (no route to the host, no default gateway):
+# the gateway is reachable there by name, and nothing else is.
+FROM eclipse-temurin:21-jre
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates curl git && \
+    rm -rf /var/lib/apt/lists/* && \
+    useradd --system --uid 10002 --home /work sandbox && \
+    mkdir -p /work && chown sandbox /work
+
+USER 10002
+WORKDIR /work
+
+# No ENTRYPOINT on purpose: the harness chooses the command, and an image that
+# decides how it is used is an image that hides what it ran.
+CMD ["/bin/bash"]

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>agentic·os</title>
+  <link rel="stylesheet" href="/app.css"/>
+  <script src="/htmx.min.js" defer></script>
+  <script src="/version-bar.js" defer></script>
+  <script type="module" src="/decision-review.js" defer></script>
+  <script src="/ui-check.js" defer></script>
+  <script src="/voice.js" defer></script>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="/brand/icon/favicon.ico" sizes="any"/>
+  <link rel="apple-touch-icon" href="/brand/icon/apple-touch-icon.png"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body class="chat-body" th:classappend="${hasSurface} ? 'has-surface'">
+
+<!-- A conversation first. The view panel is not a permanent half of the screen; it appears
+     when the agent has actually built something to look at. -->
+<main class="chat-col">
+
+  <div id="chat-log" class="chat-log">
+    <div class="carried-chip" th:if="${carried != null and carried > 0}"
+         th:text="#{chat.carried(${carried})}">Continuing the previous session — 8 messages carried over.</div>
+    <div id="history" th:utext="${chatHtml}"></div>
+  </div>
+
+  <div id="status" class="thinking"></div>
+
+  <form id="composer" class="composer">
+    <textarea name="message" rows="1" th:attr="placeholder=#{chat.placeholder}"></textarea>
+    <button class="mic" id="mic" type="button" aria-pressed="false"
+            th:title="#{chat.mic}" th:attr="aria-label=#{chat.mic}">🎙</button>
+    <button class="speak" id="speak" type="button" aria-pressed="false"
+            th:title="#{chat.speak}" th:attr="aria-label=#{chat.speak}">🔊</button>
+    <button class="send" type="submit" th:text="#{chat.submit}">Send</button>
+  </form>
+</main>
+
+<aside class="surface-pane">
+  <div class="surface-bar">
+    <span class="surface-title" th:text="#{chat.surface.title}">The view</span>
+    <div id="view-toolbar" th:utext="${viewToolbar}"></div>
+    <div th:replace="~{version-bar :: bar(${surfaceId})}"></div>
+    <button class="pane-close" type="button" onclick="document.body.classList.remove('has-surface')"
+            th:attr="aria-label=#{shell.collapse}">×</button>
+  </div>
+  <div id="surface" class="surface" th:utext="${surfaceHtml}"></div>
+</aside>
+
+<script th:inline="javascript">
+  const I18N = {
+    send: /*[[#{chat.submit}]]*/ 'Send',
+    busy: /*[[#{chat.status.busy}]]*/ 'Working…',
+    connecting: /*[[#{chat.status.connecting}]]*/ 'yhteys…',
+    agent: /*[[#{ui.chat.agent}]]*/ 'agent'
+  };
+
+  document.addEventListener('htmx:configRequest', function (event) {
+    const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    if (match) {
+      event.detail.headers['X-XSRF-TOKEN'] = decodeURIComponent(match[1]);
+    }
+  });
+
+  (function () {
+    const log = document.getElementById('chat-log');
+    const status = document.getElementById('status');
+    const surface = document.getElementById('surface');
+    const form = document.getElementById('composer');
+    const input = form.querySelector('textarea');
+    const button = form.querySelector('button.send');
+    let es = null;
+
+    // Only follow the conversation if the reader is already at the bottom. Yanking the viewport
+    // while someone scrolls back through the history is the rudest thing a chat can do.
+    function atBottom() {
+      return log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+    }
+    function scroll() {
+      log.scrollTop = log.scrollHeight;
+    }
+    function grow() {
+      input.style.height = 'auto';
+      input.style.height = Math.min(200, input.scrollHeight) + 'px';
+    }
+
+    function busy(on) {
+      button.disabled = on;
+      input.disabled = on;
+      button.textContent = on ? I18N.busy : I18N.send;
+      // The bar shows Stop only while a turn is actually running.
+      document.body.classList.toggle('streaming', on);
+    }
+    function clearStatus() {
+      status.innerHTML = '';
+    }
+    function finish() {
+      if (es) {
+        es.close();
+        es = null;
+      }
+      // A preview that never got its final bubble (transport died mid-answer) must not stay on
+      // screen as if it were the answer.
+      streamDrop();
+      clearStatus();
+      busy(false);
+    }
+    function append(html) {
+      const follow = atBottom();
+      log.insertAdjacentHTML('beforeend', html);
+      if (follow) scroll();
+    }
+
+    // The answer arrives as characters, then as the rendered bubble. The streamed element is a
+    // preview — plain text, no markdown — and the "text" event replaces it with the server's HTML,
+    // so what stays in the transcript is exactly what the server said, not what the browser drew.
+    let streamBubble = null;
+    function streamAppend(text) {
+      if (!streamBubble) {
+        streamBubble = document.createElement('article');
+        streamBubble.className = 'bubble from-agent is-streaming';
+        const head = document.createElement('header');
+        head.className = 'bubble-head';
+        head.textContent = I18N.agent;
+        const body = document.createElement('div');
+        body.className = 'md';
+        streamBubble.append(head, body);
+        const follow = atBottom();
+        log.appendChild(streamBubble);
+        if (follow) scroll();
+      }
+      streamBubble.querySelector('.md').textContent += text;
+      if (atBottom()) scroll();
+    }
+    function streamDrop() {
+      if (streamBubble) {
+        streamBubble.remove();
+        streamBubble = null;
+      }
+    }
+
+    window.streamAsk = function (raw) {
+      const message = (raw || '').trim();
+      if (!message) {
+        return;
+      }
+      if (es) {
+        es.close();
+        es = null;
+      }
+      busy(true);
+      scroll();
+      status.innerHTML = '<div class="trace thinking-line"><code>' + I18N.connecting + '</code></div>';
+
+      es = new EventSource('/api/stream?message=' + encodeURIComponent(message));
+
+      es.addEventListener('user', function (e) {
+        clearStatus();
+        append(e.data);
+      });
+      es.addEventListener('turn', function (e) {
+        status.innerHTML = e.data;
+      });
+      es.addEventListener('tool', function (e) {
+        clearStatus();
+        append(e.data);
+      });
+      es.addEventListener('digest', function (e) {
+        // The model did not see the older turns; this says so, and shows what it saw instead.
+        clearStatus();
+        append(e.data);
+      });
+      es.addEventListener('surface', function (e) {
+        surface.innerHTML = e.data;
+        if (e.data && e.data.trim()) {
+          // The panel exists only while there is something in it.
+          document.body.classList.add('has-surface');
+          // The tab rendered before this view existed, so its history has to be picked up now.
+          if (window.hermesVersions) window.hermesVersions.refresh();
+        }
+      });
+      es.addEventListener('delta', function (e) {
+        clearStatus();
+        streamAppend(e.data || '');
+      });
+      es.addEventListener('text', function (e) {
+        clearStatus();
+        streamDrop();
+        append(e.data);
+      });
+      es.addEventListener('cost', function (e) {
+        append(e.data);
+      });
+      es.addEventListener('done', function () {
+        finish();
+      });
+      // Any transport end finishes the turn. EventSource would otherwise reconnect silently and
+      // re-run the same model turn — that is the one thing streaming must never do.
+      es.onerror = function () {
+        finish();
+      };
+    };
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const text = input.value;
+      if (!text.trim()) {
+        return;
+      }
+      input.value = '';
+      grow();
+      streamAsk(text);
+    });
+
+    input.addEventListener('input', grow);
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    // Coming from the start page: /chat?q=… starts the turn immediately.
+    const initial = new URLSearchParams(window.location.search).get('q');
+    if (initial && initial.trim()) {
+      streamAsk(initial);
+      try { history.replaceState(null, '', '/chat'); } catch (e) {}
+    }
+  })();
+</script>
+
+<div th:replace="~{shell :: bar('chat')}"></div>
+</body>
+</html>

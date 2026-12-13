@@ -1,0 +1,134 @@
+{
+ "scenarios": [
+  {
+   "fr": "FR-0001",
+   "area": "chat",
+   "url": "/",
+   "run": "stub",
+   "expect": "agentic",
+   "file": "chat/fr-0001-home.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "the home page: the one entry point"
+  },
+  {
+   "fr": "FR-0001",
+   "area": "chat",
+   "url": "/chat",
+   "run": "stub",
+   "expect": "agentic",
+   "file": "chat/fr-0001-chat.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "an empty conversation and its composer"
+  },
+  {
+   "fr": "FR-0012",
+   "area": "surfaces",
+   "url": "/workspace3d",
+   "run": "stub",
+   "expect": "3D",
+   "file": "surfaces/fr-0012-3d.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "the workspace surface"
+  },
+  {
+   "fr": "FR-0023",
+   "area": "context",
+   "url": "/context",
+   "run": "stub",
+   "expect": "Context",
+   "file": "context/fr-0023-context.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "what the model was sent, per call"
+  },
+  {
+   "fr": "FR-0026",
+   "area": "sessions",
+   "url": "/sessions",
+   "run": "stub",
+   "expect": "Sessions",
+   "file": "sessions/fr-0026-sessions.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "sessions and what they cost"
+  },
+  {
+   "fr": "FR-0019",
+   "area": "egress",
+   "url": "/network",
+   "run": "stub",
+   "expect": "Network",
+   "file": "egress/fr-0019-network.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "one view of the three logs"
+  },
+  {
+   "fr": "FR-0020",
+   "area": "agents",
+   "url": "/agents",
+   "run": "stub",
+   "expect": "Agents",
+   "file": "agents/fr-0020-agents.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "presence: alive, silent, gone"
+  },
+  {
+   "fr": "FR-0022",
+   "area": "reports",
+   "url": "/reports",
+   "run": "stub",
+   "expect": "Reports",
+   "file": "reports/fr-0022-reports.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "requests and their state"
+  },
+  {
+   "fr": "FR-0034",
+   "area": "surfaces",
+   "url": "/docs",
+   "run": "stub",
+   "expect": "Documentation",
+   "file": "surfaces/fr-0034-docs.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "the component library, as the browser shows it"
+  },
+  {
+   "fr": "FR-0037",
+   "area": "tools",
+   "url": "/artifacts",
+   "run": "stub",
+   "expect": "Artifacts",
+   "file": "tools/fr-0037-artifacts.png",
+   "viewport": [
+    1400,
+    900
+   ],
+   "note": "what the runs produced"
+  }
+ ]
+}

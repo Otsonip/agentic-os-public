@@ -1,0 +1,53 @@
+{
+  "id": "agentic-os-build",
+  "title": "agentic·os — the next increment",
+  "steps": [
+    {
+      "id": "spec",
+      "title": "Write down the acceptance criteria",
+      "agent": "architect",
+      "dependsOn": [],
+      "requiresApproval": false,
+      "area": "file:workspace/spec.md"
+    },
+    {
+      "id": "impl",
+      "title": "Build the core",
+      "agent": "coder",
+      "dependsOn": ["spec"],
+      "requiresApproval": false,
+      "area": "file:workspace/core.md"
+    },
+    {
+      "id": "docs",
+      "title": "Update the documentation",
+      "agent": "writer",
+      "dependsOn": ["spec"],
+      "requiresApproval": false,
+      "area": "file:workspace/status.md"
+    },
+    {
+      "id": "notes",
+      "title": "Record the decisions",
+      "agent": "coder",
+      "dependsOn": ["impl"],
+      "requiresApproval": false,
+      "area": "file:workspace/status.md"
+    },
+    {
+      "id": "review",
+      "title": "Review",
+      "agent": "reviewer",
+      "dependsOn": ["impl", "docs", "notes"],
+      "requiresApproval": true
+    },
+    {
+      "id": "ship",
+      "title": "Ship the increment",
+      "agent": "ops",
+      "dependsOn": ["review"],
+      "requiresApproval": false,
+      "area": "file:workspace/release.md"
+    }
+  ]
+}

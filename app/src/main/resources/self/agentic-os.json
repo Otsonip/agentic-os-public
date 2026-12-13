@@ -1,0 +1,39 @@
+{
+  "name": "agentic·os",
+  "oneLine": "A local-first agent platform: language models work as named agents with areas, budgets and leases, their output is versioned data on disk, and the UI is generated from that data instead of being written by hand.",
+  "claims": [
+    "The numbers on screen come from bindings, never from prose — the answer and the view cannot disagree.",
+    "A finished step writes a versioned artifact; a second run makes v2 and keeps v1.",
+    "Agents are visible: registry, leases, budgets, presence, a kill switch and an audit of tool decisions."
+  ],
+  "capabilities": [
+    "Model a process as a graph and simulate it (deterministic Monte-Carlo, P10/P50/P90).",
+    "Answer 'why did this number change' with an input fingerprint.",
+    "Generate the interface from data: components + bindings, validated before anything is stored.",
+    "Run workflows where each step belongs to a role, with leases, gates and a repair loop.",
+    "Schedule work (cron + jobs.json) that fires once per slot and survives a restart.",
+    "Delegate to another role asynchronously; the answer lands as an artifact.",
+    "Share a view read-only via a token; the token is the boundary, not the session id.",
+    "Remember where the previous session stopped (bounded tail, not a summary)."
+  ],
+  "limits": [
+    "It is not an operating system: no kernel, no isolation, no device drivers.",
+    "The sandbox is a path boundary, not a security boundary.",
+    "Numbers come from the simulator; the model never invents them, and neither should the view.",
+    "Everything runs on one machine: state lives in the data directory, and the only outbound call is the model provider."
+  ],
+  "visuals": [
+    {
+      "graph": "architecture",
+      "title": "Architecture as a process map",
+      "why": "request → agent turn → tools → stores → surface, with the model call as the long step",
+      "structureOnly": true
+    },
+    {
+      "graph": "lifecycle",
+      "title": "The life of one request",
+      "why": "session → turn → tool call → artifact → gate, so the bookkeeping is visible, not implied",
+      "structureOnly": true
+    }
+  ]
+}

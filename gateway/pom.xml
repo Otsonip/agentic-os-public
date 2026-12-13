@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>fi.otsonip.agentic</groupId>
+    <artifactId>agentic-os-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>agentic-gateway</artifactId>
+  <name>agentic-gateway</name>
+  <description>The only way out for a sandbox: a CONNECT/HTTP proxy that enforces EgressPolicy.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>fi.otsonip.agentic</groupId>
+      <artifactId>agentic-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!--
+        The image copies `gateway/target/lib/`, so the build has to put something there. Without this
+        execution the Dockerfile refers to a directory that no command produces, and the gateway image
+        cannot be built from a clean checkout — which is how the trust boundary went unproven: the
+        smoke test failed at `docker build`, not at a policy check.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <!-- 3.8.1 is the version the local repository already carries; pinning a plugin the build cannot
+             resolve offline would make the image buildable only online, which is the wrong direction. -->
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <id>runtime-libs</id>
+            <phase>package</phase>
+            <goals>
+              <goal>copy-dependencies</goal>
+            </goals>
+            <configuration>
+              <includeScope>runtime</includeScope>
+              <outputDirectory>${project.build.directory}/lib</outputDirectory>
+              <overWriteReleases>false</overWriteReleases>
+              <overWriteSnapshots>true</overWriteSnapshots>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

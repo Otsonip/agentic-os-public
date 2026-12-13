@@ -1,0 +1,42 @@
+{
+  "id": "tuotanto",
+  "title": "Assembly line — production",
+  "meta": { "domain": "production", "note": "The same engine, a different domain. No code changes." },
+  "nodes": [
+    {
+      "id": "t1", "type": "Process.Linear", "label": "Order",
+      "description": "Order intake and allocation",
+      "duration": { "type": "triangular", "min": 1, "mode": 2, "max": 4 },
+      "unit": "h", "parameters": { "lines": 1.0 }, "sensitivity": { "lines": -0.15 },
+      "cost": 40, "children": ["t2"]
+    },
+    {
+      "id": "t2", "type": "Process.Linear", "label": "Assembly",
+      "description": "The bottleneck: a manual step",
+      "duration": { "type": "triangular", "min": 5, "mode": 8, "max": 14 },
+      "unit": "h", "parameters": { "lines": 2.0 }, "sensitivity": { "lines": -0.40 },
+      "cost": 320, "children": ["t3"]
+    },
+    {
+      "id": "t3", "type": "Process.Linear", "label": "Testing",
+      "description": "Functional testing",
+      "duration": { "type": "triangular", "min": 2, "mode": 4, "max": 9 },
+      "unit": "h", "parameters": { "lines": 1.0 }, "sensitivity": { "lines": -0.30 },
+      "cost": 140, "children": ["t4"]
+    },
+    {
+      "id": "t4", "type": "Process.Parallel", "label": "Packing",
+      "description": "A parallel packing step",
+      "duration": { "type": "triangular", "min": 1, "mode": 3, "max": 6 },
+      "unit": "h", "parameters": {}, "sensitivity": {},
+      "cost": 60, "children": ["t5"]
+    },
+    {
+      "id": "t5", "type": "Process.Linear", "label": "Shipping",
+      "description": "Loading and departure",
+      "duration": { "type": "triangular", "min": 1, "mode": 3, "max": 5 },
+      "unit": "h", "parameters": {}, "sensitivity": {},
+      "cost": 45, "children": []
+    }
+  ]
+}

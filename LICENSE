@@ -1,0 +1,24 @@
+agentic·os — CC0 1.0 Universal (public domain dedication)
+
+Copyright (c) 2026 Juho Pinosto.
+
+To the extent possible under law, the author has waived all copyright and related or neighbouring rights to
+this work — the source code in `app/`, `core/`, `gateway/`, `tools/`, the Lua views in `views/`, and the
+documentation in `docs/` — worldwide, under CC0 1.0 Universal.
+
+You may copy, modify, distribute, sell, sublicense and use this work for any purpose, commercial or not,
+without asking permission and without crediting anyone. The full legal text is at
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+What this dedication does NOT cover:
+
+  * the names `agentic·os` and `Otsonip`, the wordmark, the logo and the splash renders — trademarks and
+    brand assets stay with the author; CC0 waives copyright, not trademark;
+  * third-party components, which keep their own licences (Spring Boot, Jackson, Thymeleaf, LuaJ,
+    json-schema-validator, htmx, the Inter typeface) — see `THIRD-PARTY-LICENSES.md`;
+  * patents. CC0 dedicates copyright only; it grants no patent licence, express or implied.
+
+The work is provided as is, without warranty of any kind.
+
+Why this is CC0: it is a personal project for exploring what an agentic harness can do, and it will be
+outdated within a year anyway. The value is in what others can learn from it now, not in exclusivity.

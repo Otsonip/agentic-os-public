@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="#{view.pageTitle}">agentic·os — the workspace</title>
+  <link rel="stylesheet" href="/app.css"/>
+  <script src="/htmx.min.js" defer></script>
+  <script src="/version-bar.js" defer></script>
+  <script type="module" src="/decision-review.js" defer></script>
+  <script src="/ui-check.js" defer></script>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="/brand/icon/favicon.ico" sizes="any"/>
+  <link rel="apple-touch-icon" href="/brand/icon/apple-touch-icon.png"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body class="view-body">
+
+<main class="workspace">
+  <div class="surface-bar">
+    <span class="surface-title" th:text="#{chat.surface.title}">The view</span>
+    <div id="view-toolbar" th:utext="${viewToolbar}"></div>
+    <div th:replace="~{version-bar :: bar(${surfaceId})}"></div>
+  </div>
+  <div id="slice-bar" th:if="${sliceBar != null}" th:utext="${sliceBar}"></div>
+  <div id="store-layers" th:if="${storeLayers != null}" th:utext="${storeLayers}"></div>
+  <div id="surface" class="surface" th:utext="${surfaceHtml}"></div>
+</main>
+
+<div th:replace="~{shell :: bar('view')}"></div>
+
+<script>
+  document.addEventListener('htmx:configRequest', function (event) {
+    const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]+)/);
+    if (m) event.detail.headers['X-XSRF-TOKEN'] = decodeURIComponent(m[1]);
+  });
+</script>
+</body>
+</html>

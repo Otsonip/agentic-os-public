@@ -1,0 +1,29 @@
+# Files the public export publishes although they read as Finnish.
+#
+# One per line: path<TAB>reason. The language gate prints every entry it lets through, so this list is
+# read by a person, not just by the script. A line without a reason is refused, and so is a path that does
+# not exist in the export — a stale declaration is how an allowlist becomes a hole.
+#
+# What belongs here: Finnish as *material*. A word list that finds Finnish, a statute that is quoted as
+# evidence, a phrase a person types that the code must recognise. What does not: a comment, a heading, a
+# button label. Those are translated, because a reader of the public repository reads them.
+#
+core/src/main/resources/legal/fi/statutes.json	Finnish statute text quoted as evidence: translating it would be a legal opinion, and the quotation would stop being verbatim
+core/src/main/java/fi/otsonip/agentic/core/legal/LegalForm.java	the words of the person's question (a Finnish legal corpus is asked about in Finnish), with English twins alongside
+core/src/main/java/fi/otsonip/agentic/core/legal/LegalLibrary.java	stopwords for the Finnish corpus; a Finnish word removed from this list is a search that stops working
+app/src/main/java/fi/otsonip/agentic/app/agent/AgentService.java	the "answer in Finnish" instruction sent to the model, and the Finnish phrases a person actually types ("kyllä", "näytä")
+tools/lang_audit.py	the word list and the scoring that find Finnish elsewhere
+tools/ui_lang.py	the umlaut pattern that finds Finnish in a template
+tools/publish-public.sh	the export gate's own word list
+tools/split_manual.py	the keywords that matched the old Finnish section titles
+tools/decisions.py	the heading regex that reads the Päätökset tables of the Finnish plans
+tools/docs_check.py	the legacy **Päivä:** marker, accepted because older documents carry it
+app/src/test/java/fi/otsonip/agentic/app/agent/SurfaceSwapTest.java	the test's subject is that "kyllä" after an offer builds the view and a model that only talks does not
+app/src/test/java/fi/otsonip/agentic/app/agent/ChatProfileTest.java	the Finnish phrases a person types, which is what the intent matchers in AgentService are for
+app/src/test/java/fi/otsonip/agentic/app/agent/SmallTalkEvalTest.java	the eval asks in Finnish because the small-talk behaviour it scores is Finnish phrasing
+app/src/main/java/fi/otsonip/agentic/app/decision/DecisionLog.java	the legacy "Päivä" column header, accepted because documents written before 2026-12-08 carry it
+app/src/test/java/fi/otsonip/agentic/app/i18n/RendererLocaleTest.java	the test asserts the Finnish chrome: "Sinä" in fi and its absence in en is the whole assertion
+app/src/test/java/fi/otsonip/agentic/app/i18n/NoHardcodedFinnishTest.java	the gate that finds hardcoded Finnish has to contain Finnish to look for
+app/src/test/java/fi/otsonip/agentic/app/agent/SmallTalkTurnTest.java	a conversation in Finnish, because the small-talk detection it exercises is Finnish phrasing
+core/src/test/java/fi/otsonip/agentic/core/legal/LegalPresenterTest.java	asks the Finnish corpus a Finnish question and asserts the Finnish quotation comes back verbatim
+core/src/test/java/fi/otsonip/agentic/core/legal/LegalLibraryTest.java	the same corpus: a search test whose fixture is the language the statutes are written in

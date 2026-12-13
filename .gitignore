@@ -1,0 +1,68 @@
+# ---- build output ----
+target/
+*.class
+*.jar
+*.war
+
+# ---- runtime / agent sandbox ----
+# WorkspaceFs jail: agents write here, not into the repo
+workspace/
+logs/
+*.log
+
+# ---- runtime state (NEVER commit) ----
+# users.json holds password hashes and encrypted API keys; .secret decrypts them
+data/
+
+# ---- IDE / editor ----
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+
+# ---- OS ----
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- scratch ----
+*.tmp
+*.out
+*.bak
+
+# ---- formal methods tooling (downloaded by spec/run-tlc.sh) ----
+spec/tla2tools.jar
+spec/tla/states/
+spec/tla/tla2tools.jar
+spec/tla/*.tlc
+
+# ---- brand art ----
+# Generated intermediates and raw renders stay local; what ships lives in
+# app/src/main/resources/static/brand/.
+# The two masters that actually produce the shipped backgrounds are tracked so the
+# pipeline is reproducible from a fresh clone (see brand/make_splash_jpeg.py):
+#   brand/out/splash-n3-grid-crumble-16x9.png -> static/brand/splash-16x9.jpg
+#   brand/raw/plate-30.png                    -> static/brand/splash-4x5.jpg
+brand/raw/*
+brand/out/*
+!brand/raw/plate-30.png
+!brand/out/splash-n3-grid-crumble-16x9.png
+
+# local secrets
+.env
+
+# ---------------------------------------------------------------- build output
+dist/
+__pycache__/
+
+# ---------------------------------------------------------------- local only
+# Things true of one machine, never of the project. The README must stay free of
+# absolute tool paths, local ports and side-specific notes; they live here.
+LOCAL.md
+tmp/
+*.local
+

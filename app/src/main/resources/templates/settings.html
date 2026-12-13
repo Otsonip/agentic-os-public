@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="#{settings.pageTitle}">agentic·os — asetukset</title>
+  <style>
+    :root { --bg:#05060c; --panel:#0b0f1c; --line:rgba(150,160,210,.14); --ink:#f2f0f7; --muted:#9aa0bd; --coral:#ff4f66; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+    .wrap { width:min(760px, calc(100vw - 32px)); margin:40px auto 80px; }
+    header { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:22px; }
+    .brand { font-size:20px; font-weight:300; letter-spacing:.005em; }
+    .brand span { color:var(--coral); }
+    .brand .wm-dot { display: inline-block; width: .2em; height: .2em; border-radius: 50%;
+      background: var(--coral); margin: 0 .11em; transform: translateY(calc(-.26em - var(--reg, .06em))); }
+    .brand .wm-os { display: inline-block; transform: translateY(calc(-1 * var(--reg, .06em))); }
+    .who { color:var(--muted); font-size:13px; }
+    .who a { color:var(--coral); text-decoration:none; }
+    section { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:18px; }
+    h2 { font-size:14px; margin:0 0 4px; }
+    p.hint { color:var(--muted); font-size:12.5px; margin:0 0 16px; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:10px; }
+    input[type=text], input[type=password], select {
+      width:100%; margin-top:6px; padding:10px 12px; background:#05060c; color:var(--ink);
+      border:1px solid var(--line); border-radius:10px; font-size:14px; }
+    .radios { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:14px; }
+    .radios label { display:flex; align-items:center; gap:7px; color:var(--ink); font-size:13px; margin:0; }
+    button { padding:10px 14px; border:0; border-radius:10px; cursor:pointer; font-size:13px; font-weight:600;
+      background:linear-gradient(180deg,#ff6479,#ef2f4c); color:#16060c; }
+    button.ghost { background:transparent; border:1px solid var(--line); color:var(--ink); }
+    .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
+    .msg { font-size:12.5px; padding:9px 11px; border-radius:9px; border:1px solid var(--line); margin-bottom:14px; color:var(--muted); }
+    .msg.ok { border-color:rgba(90,220,150,.35); color:#8ff0bf; background:rgba(90,220,150,.07); }
+    .msg.err { border-color:rgba(255,90,110,.45); color:#ff9aa9; background:rgba(255,90,110,.08); }
+    .key { font-family: ui-monospace, monospace; font-size:12.5px; color:var(--muted); }
+    .stat { display:flex; gap:24px; margin-top:8px; }
+    .stat div { font-size:12.5px; color:var(--muted); }
+    .stat b { display:block; color:var(--ink); font-size:16px; font-weight:600; }
+    code { background:rgba(123,134,214,.12); padding:1px 5px; border-radius:4px; font-size:12px; }
+    .langswitch { display:inline-flex; gap:6px; margin-left:10px; }
+    .langswitch button { padding:4px 10px; font-size:11.5px; font-weight:600; background:transparent;
+      color:var(--muted); border:1px solid var(--line); border-radius:8px; }
+    .langswitch button.on { color:var(--ink); border-color:var(--coral); }
+  </style>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="/brand/icon/favicon.ico" sizes="any"/>
+  <link rel="apple-touch-icon" href="/brand/icon/apple-touch-icon.png"/>
+  <link rel="manifest" href="/manifest.webmanifest"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand wm" style="--reg:.06em">agentic<span class="wm-dot"></span><span class="wm-os">os</span></div>
+    <div class="who">
+      <span th:text="${settings.displayName}">nimi</span>
+      · <span th:text="${settings.role}">USER</span>
+      · <a th:href="@{/}" th:text="#{shell.nav.chat}">Chat</a>
+      · <form th:action="@{/logout}" method="post" style="display:inline">
+          <button class="ghost" type="submit" th:text="#{settings.logout}">Kirjaudu ulos</button>
+        </form>
+      <form class="langswitch" th:action="@{/lang}" method="post">
+        <input type="hidden" name="next" th:value="${#httpServletRequest != null ? #httpServletRequest.requestURI : '/'}"/>
+        <button type="submit" name="lang" value="fi"
+                th:classappend="${#locale.language == 'fi'} ? ' on'">FI</button>
+        <button type="submit" name="lang" value="en"
+                th:classappend="${#locale.language == 'en'} ? ' on'">EN</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="msg ok" th:if="${ok}" th:text="${ok}">ok</div>
+  <div class="msg err" th:if="${err}" th:text="${err}">virhe</div>
+  <div class="msg" th:if="${check}" th:text="${check}">tarkistus</div>
+
+  <section>
+    <h2 th:text="#{settings.model}">Malli</h2>
+    <p class="hint" th:text="#{settings.model.hint}">Auto valitsee ilmaisten mallien ketjun.</p>
+    <form th:action="@{/settings/model}" method="post">
+      <div class="radios">
+        <label><input type="radio" name="mode" value="AUTO"
+                      th:checked="${settings.mode == 'AUTO'}"/> <span th:text="#{settings.mode.auto}">Auto (ilmaiset mallit)</span></label>
+        <label><input type="radio" name="mode" value="FIXED_FREE"
+                      th:checked="${settings.mode == 'FIXED_FREE'}"/> <span th:text="#{settings.mode.free}">Tietty ilmainen</span></label>
+        <label><input type="radio" name="mode" value="FIXED_PAID"
+                      th:checked="${settings.mode == 'FIXED_PAID'}"/> <span th:text="#{settings.mode.paid}">Tietty maksullinen</span></label>
+      </div>
+      <label><span th:text="#{settings.model.id}">Mallin id</span>
+        <input type="text" name="modelId" list="freeModels" th:value="${settings.modelId}"
+               th:attr="placeholder=#{settings.model.id.placeholder}"/>
+      </label>
+      <datalist id="freeModels">
+        <option th:each="m : ${settings.models}" th:value="${m.id}" th:text="${m.name}"></option>
+      </datalist>
+      <div class="row">
+        <button type="submit" th:text="#{settings.save.model}">Tallenna mallivalinta</button>
+        <span class="key" th:text="#{settings.models.found(${settings.models.size()})}"></span>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2 th:text="#{settings.key}">OpenRouter-avain</h2>
+    <p class="hint" th:text="#{settings.key.hint}">Avain tallennetaan salattuna (AES-GCM).</p>
+
+    <p class="key" th:if="${settings.hasKey()}">
+      <span th:text="#{settings.key.saved}">Tallennettu avain:</span>
+      <code th:text="'…' + ${settings.keyLast4}">…abcd</code>
+    </p>
+    <p class="key" th:unless="${settings.hasKey()}" th:text="#{settings.key.none}">Ei tallennettua avainta.</p>
+
+    <form th:action="@{/settings/key}" method="post">
+      <label><span th:text="#{settings.key.new}">Uusi avain</span>
+        <input type="password" name="key" autocomplete="off" placeholder="(redacted)
+      </label>
+      <div class="row">
+        <button type="submit" th:text="#{settings.save.key}">Tallenna avain</button>
+      </div>
+    </form>
+
+    <div class="row">
+      <form th:action="@{/settings/test}" method="post">
+        <button class="ghost" type="submit" th:text="#{settings.test}">Testaa avain</button>
+      </form>
+      <form th:action="@{/settings/key/delete}" method="post" th:if="${settings.hasKey()}">
+        <button class="ghost" type="submit" th:text="#{settings.key.delete}">Poista avain</button>
+      </form>
+    </div>
+  </section>
+
+  <section>
+    <h2 th:text="#{settings.usage}">Usage</h2>
+    <p class="hint" th:text="#{settings.usage.hint}">Lasketaan onnistuneista mallikierroksista.</p>
+    <div class="stat">
+      <div><span th:text="#{settings.usage.turns}">Kierroksia</span><b th:text="${settings.turns}">0</b></div>
+      <div><span th:text="#{settings.usage.tokens}">Tokeneita</span><b th:text="${settings.tokens}">0</b></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

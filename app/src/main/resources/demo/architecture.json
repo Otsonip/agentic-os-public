@@ -1,0 +1,47 @@
+{
+  "id": "architecture",
+  "title": "agentic·os — the architecture as a process map",
+  "meta": {
+    "domain": "our own system",
+    "note": "The durations are orders of magnitude from one measured run on 2026-12-06 (model 1650 ms, tools 40 ms, rendering 60 ms). They are not promises, but what was measured."
+  },
+  "nodes": [
+    {
+      "id": "a1", "type": "Process.Linear", "label": "HTTP request",
+      "description": "The browser sends a message; the session, the CSRF token and the user are resolved here.",
+      "duration": { "type": "triangular", "min": 1, "mode": 5, "max": 15 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": ["a2"]
+    },
+    {
+      "id": "a2", "type": "Process.Linear", "label": "Agent turn",
+      "description": "A loop: the model proposes a tool call, the result goes back to the model. The slowest step, because of the network.",
+      "duration": { "type": "triangular", "min": 300, "mode": 900, "max": 2500 },
+      "unit": "ms", "parameters": { "team": 1.0 }, "sensitivity": { "team": -0.10 },
+      "cost": 0, "children": ["a3", "a5"]
+    },
+    {
+      "id": "a3", "type": "Document.Evidence", "label": "Tools",
+      "description": "graph.load, simulate.run, ui.template: the deterministic core, no model call.",
+      "duration": { "type": "triangular", "min": 5, "mode": 40, "max": 120 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": ["a4"]
+    },
+    {
+      "id": "a4", "type": "Process.Linear", "label": "Binding and rendering",
+      "description": "The surface is validated and turned into HTML; the numbers come from the bindings.",
+      "duration": { "type": "triangular", "min": 20, "mode": 60, "max": 200 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": ["a6"]
+    },
+    {
+      "id": "a5", "type": "Process.Parallel", "label": "Gate (a human)",
+      "description": "If a step needs approval the run stops here and does not move on by itself.",
+      "duration": { "type": "triangular", "min": 0, "mode": 0, "max": 1 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": ["a6"]
+    },
+    {
+      "id": "a6", "type": "Process.Linear", "label": "Storage",
+      "description": "The session, the artifacts (vN.md + index) and the audit are written atomically: tmp + move.",
+      "duration": { "type": "triangular", "min": 1, "mode": 5, "max": 20 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": []
+    }
+  ]
+}

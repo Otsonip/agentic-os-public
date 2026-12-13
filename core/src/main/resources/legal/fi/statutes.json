@@ -1,0 +1,213 @@
+{
+ "schema": "legal.fi/1",
+ "note": "Poimittu Finlexin avoimesta lainsäädännöstä 2026-12-05; teksti on sanatarkka. Finlex ei tarjoa pykäläkohtaisia ankkureita, joten url osoittaa säädökseen ja pykälä on otsikossa.",
+ "sources": [
+  {
+   "act": "417/2007",
+   "title": "Lastensuojelulaki",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/2007/417",
+   "bytes": 186889
+  },
+  {
+   "act": "361/1983",
+   "title": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361",
+   "bytes": 50000
+  },
+  {
+   "act": "704/1975",
+   "title": "Laki lapsen elatuksesta",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1975/704",
+   "bytes": 25386
+  }
+ ],
+ "statutes": [
+  {
+   "id": "417/2007:1",
+   "act": "417/2007",
+   "actTitle": "Lastensuojelulaki",
+   "chapter": "1 luku Yleiset säännökset",
+   "section": "1",
+   "title": "Lain tarkoitus",
+   "text": "Lain tarkoituksena on turvata lapsen oikeus turvalliseen kasvuympäristöön, tasapainoiseen ja monipuoliseen kehitykseen sekä erityiseen suojeluun.",
+   "amended": "",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/2007/417"
+  },
+  {
+   "id": "417/2007:2",
+   "act": "417/2007",
+   "actTitle": "Lastensuojelulaki",
+   "chapter": "1 luku Yleiset säännökset",
+   "section": "2",
+   "title": "Vastuu lapsen hyvinvoinnista",
+   "text": "Lapsen vanhemmilla ja muilla huoltajilla on ensisijainen vastuu lapsen hyvinvoinnista. Lapsen vanhemman ja muun huoltajan tulee turvata lapselle tasapainoinen kehitys ja hyvinvointi siten kuin lapsen huollosta ja tapaamisoikeudesta annetussa laissa (361/1983) säädetään. Lasten ja perheiden kanssa toimivien viranomaisten on tuettava vanhempia ja huoltajia heidän kasvatustehtävässään ja pyrittävä tarjoamaan perheelle tarpeellista apua riittävän varhain sekä ohjattava lapsi ja perhe tarvittaessa lastensuojelun piiriin. Lastensuojelun on tuettava vanhempia, huoltajia ja muita lapsen hoidosta ja kasvatuksesta vastaavia henkilöitä lapsen kasvatuksessa ja huolenpidossa järjestämällä tarvittavia palveluja ja tukitoimia. Jäljempänä tässä laissa säädetyin edellytyksin lapsi voidaan sijoittaa kodin ulkopuolelle tai ryhtyä muihin toimenpiteisiin lapsen hoidon ja huollon järjestämiseksi.",
+   "amended": "",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/2007/417"
+  },
+  {
+   "id": "417/2007:5",
+   "act": "417/2007",
+   "actTitle": "Lastensuojelulaki",
+   "chapter": "1 luku Yleiset säännökset",
+   "section": "5",
+   "title": "Lapsen ja nuoren mielipide ja toivomukset",
+   "text": "Lapselle on hänen ikäänsä ja kehitystasoaan vastaavalla tavalla turvattava oikeus saada tietoa häntä koskevassa lastensuojeluasiassa ja mahdollisuus esittää siinä mielipiteensä. Lastensuojelun tarvetta arvioitaessa, lasta tai nuorta koskevaa päätöstä tehtäessä ja lastensuojelua toteutettaessa on kiinnitettävä erityistä huomiota lapsen tai nuoren mielipiteisiin ja toivomuksiin.",
+   "amended": "",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/2007/417"
+  },
+  {
+   "id": "361/1983:1",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "1 luku Yleiset säännökset",
+   "section": "1",
+   "title": "Lapsen huolto",
+   "text": "Lapsen huollon tarkoituksena on turvata lapsen tasapainoinen kehitys ja hyvinvointi lapsen yksilöllisten tarpeiden ja toivomusten mukaisesti. Huollon tulee turvata myönteiset ja läheiset ihmissuhteet erityisesti lapsen ja hänen vanhempiensa välillä. Myös muita lapselle tärkeitä ihmissuhteita on vaalittava. Lapselle tulee turvata hyvä hoito ja kasvatus sekä lapsen ikään ja kehitystasoon nähden tarpeellinen valvonta ja huolenpito. Lapselle on pyrittävä antamaan turvallinen ja virikkeitä antava kasvuympäristö sekä lapsen taipumuksia ja toivomuksia vastaava koulutus. Lasta on suojeltava kaikenlaiselta ruumiilliselta ja henkiseltä väkivallalta, huonolta kohtelulta ja hyväksikäytöltä. Lasta tulee kasvattaa siten, että lapsi saa osakseen ymmärtämystä, turvaa ja hellyyttä. Lasta ei saa alistaa, kurittaa ruumiillisesti eikä kohdella muulla tavoin loukkaavasti. Lapsen itsenäistymistä sekä kasvamista vastuullisuuteen ja aikuisuuteen tulee tukea ja edistää.",
+   "amended": "8.2.2019/190",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "361/1983:2",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "1 luku Yleiset säännökset",
+   "section": "2",
+   "title": "Tapaamisoikeus",
+   "text": "Tapaamisoikeuden tarkoituksena on turvata lapselle oikeus luoda ja säilyttää myönteinen ja läheinen suhde vanhempaansa, jonka luona lapsi ei asu. Tapaamisoikeuteen kuuluu, että lapsi saa ajoittain olla tämän vanhemman luona tai tavata tätä muualla taikka pitää tähän yhteyttä muulla tavoin. Lapsen kummankin vanhemman on omalta osaltaan myötävaikutettava tapaamisoikeuden toteutumiseen. Vanhemman on kasvatustehtävässään vältettävä kaikkea, mikä on omiaan aiheuttamaan haittaa lapsen ja toisen vanhemman väliselle suhteelle. Lapsen oikeudesta tavata muuta henkilöä kuin vanhempaansa säädetään 9 c §:ssä.",
+   "amended": "8.2.2019/190",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "361/1983:3",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "1 luku Yleiset säännökset",
+   "section": "3",
+   "title": "Lapsen huoltajat",
+   "text": "Lapsen huoltajia ovat hänen vanhempansa tai henkilöt, joille lapsen huolto on uskottu. Lapsen huolto päättyy, kun lapsi täyttää kahdeksantoista vuotta.",
+   "amended": "15.3.2019/352",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "361/1983:4",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "1 luku Yleiset säännökset",
+   "section": "4",
+   "title": "Huoltajan tehtävät",
+   "text": "Lapsen huoltajan on turvattava lapsen kehitys ja hyvinvointi siten kuin 1 §:ssä säädetään. Tässä tarkoituksessa huoltajalla on oikeus päättää lapsen hoidosta, kasvatuksesta, koulutuksesta, asuinpaikasta, harrastuksista sekä muista henkilökohtaisista asioista. Ennen kuin huoltaja tekee päätöksen lapsen henkilökohtaisessa asiassa, hänen tulee keskustella asiasta lapsen kanssa, jos se lapsen ikään ja kehitystasoon sekä asian laatuun nähden on mahdollista. Päätöstä tehdessään hänen on otettava huomioon lapsen mielipide ja toivomukset. Huoltajan on kerrottava lapselle lasta koskevista päätöksistä ja muista lapsen elämään vaikuttavista asioista lapsen ikään ja kehitystasoon nähden sopivalla tavalla. Huoltaja edustaa lasta tämän henkilöä koskevissa asioissa, jollei laissa ole toisin säädetty.",
+   "amended": "8.2.2019/190",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "361/1983:5",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "1 luku Yleiset säännökset",
+   "section": "5",
+   "title": "Huoltajien yhteistoiminta",
+   "text": "Lapsen huoltajat vastaavat yhdessä lapsen huoltoon kuuluvista tehtävistä ja tekevät yhdessä lasta koskevat päätökset, jollei toisin ole säädetty tai määrätty. Jos joku huoltajista ei matkan, sairauden tai muun syyn vuoksi voi osallistua lasta koskevan päätöksen tekemiseen ja ratkaisun viivästymisestä aiheutuisi haittaa, ei hänen suostumuksensa asiassa ole tarpeen. Asiasta, jolla on huomattava merkitys lapsen tulevaisuuden kannalta, voivat huoltajat kuitenkin päättää vain yhdessä, jollei lapsen etu ilmeisesti muuta vaadi. #### 5 a § (8.2.2019/190)Velvollisuus ilmoittaa aiotusta muutosta Lapsen vanhemman on ilmoitettava toiselle vanhemmalle aikomuksestaan muuttaa asuinpaikkaansa, jos muutolla olisi vaikutusta lapsen huollon tai tapaamisoikeuden toteutumiseen. Jos lapsen huolto on uskottu muulle henkilölle kuin vanhemmalle, hänen on samoin edellytyksin tehtävä ilmoitus vanhemmille ja vanhempien on tehtävä ilmoitus hänelle. Ilmoitus on tehtävä hyvissä ajoin ja, jos mahdollista, vähintään kolme kuukautta ennen aiottua muuttoa. Ilmoituksen saa jättää tekemättä, jos se on välttämätöntä lapsen tai asuinpaikkaansa muuttavan henkeen, terveyteen tai vapauteen kohdistuvan välittömän ja vakavan uhan torjumiseksi. Menettelystä muutettaessa lapsen, jolla on kaksi tai useampia huoltajia, asuinpaikka säädetään 5 §:ssä. #### 5 b § (8.2.2019/190)Huoltajan esteellisyys Huoltaja ei saa edustaa lasta asiassa, jossa vastapuolena on hän itse, joku jota hän edustaa tai lapsen toinen huoltaja. Huoltaja ei saa edustaa lasta myöskään, jos huoltajan ja lapsen edut saattavat muusta syystä joutua ristiriitaan keskenään. #### 5 c § (8.2.2019/190)Edunvalvojan määrääminen huoltajan sijaiseksi Lapselle voidaan määrätä edunvalvoja edustamaan huoltajan sijasta lasta tämän henkilöä koskevassa asiassa, jos: 1) huoltaja on esteellisyyden, sairauden tai muun syyn vuoksi estynyt edustamasta lasta; ja 2) edunvalvojan määrääminen on tarpeen asian selvittämiseksi tai muuten lapsen edun turvaamiseksi. Huoltajan sijaiseksi määrättävään edunvalvojaan sovelletaan muuten, mitä holhoustoimesta annetussa laissa (442/1999) säädetään edunvalvojan sijaisesta.",
+   "amended": "",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "361/1983:6",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "2 luku Huoltajat ja tapaamisoikeus",
+   "section": "6",
+   "title": "Huoltajat lapsen syntymän perusteella",
+   "text": "Lapsen vanhemmat, jotka lapsen syntyessä ovat avioliitossa keskenään, ovat kumpikin lapsensa huoltajia. Jos vanhemmat eivät lapsen syntyessä ole avioliitossa keskenään, on huoltaja tällöin se, joka on synnyttänyt lapsen. (3.3.2023/303) Jos toinen vanhemmista on yksin lapsensa huoltaja ja vanhemmat menevät keskenään avioliittoon, tulee toisestakin vanhemmasta lapsensa huoltaja. #### 6 a § (8.2.2019/190)Eräiden vanhemmuutta koskevien ratkaisujen vaikutus lapsen huoltoon Jos vanhemmuus on tunnustettu ennen lapsen syntymää vanhemmuuslain (775/2022) 19 §:ssä tarkoitetulla tavalla, myös tunnustajasta tulee lapsen huoltaja, kun vanhemmuus on vahvistettu. (26.8.2022/777) Jos lapsen synnyttänyt on yksin lapsensa huoltaja ja hän menee avioliittoon henkilön kanssa, jonka tämän jälkeen vahvistetaan olevan lapsen vanhempi, myös tästä vanhemmasta tulee lapsen huoltaja, kun vanhemmuus on vahvistettu. (3.3.2023/303) Jos vanhemman huoltajuus perustuu 1 tai 2 momenttiin taikka 6 §:ään, hänen huoltajuutensa päättyy, jos vanhemmuus kumotaan. #### 6 b § (10.6.2022/455)Toimenpiteet lapsen huollon järjestämiseksi eräissä tilanteissa Kun hyvinvointialue on saanut tiedon siitä, että lapsi on huoltajan kuoleman johdosta jäänyt vaille huoltajaa, hyvinvointialueen on neuvoteltava asiasta lapselle läheisten henkilöiden kanssa ja tarvittaessa tehtävä tuomioistuimelle hakemus huoltajan ja edunvalvojan määräämisestä lapselle. Kun lapsi muusta kuin 1 momentissa mainitusta syystä on pysyvästi muiden kuin huoltajiensa tai huoltajansa hoidettavana, hyvinvointialueen tulee ryhtyä toimenpiteisiin lapsen huollon järjestämiseksi sopimuksella tai tuomioistuimen päätöksellä, jos tätä on lapsen edun kannalta pidettävä aiheellisena. Lapsen kiireellisestä sijoituksesta säädetään lastensuojelulaissa (417/2007).",
+   "amended": "8.2.2019/190",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "361/1983:7",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "2 luku Huoltajat ja tapaamisoikeus",
+   "section": "7",
+   "title": "Sopimus lapsen huollosta",
+   "text": "Vanhemmat voivat sopia, että: 1) lapsen huolto uskotaan molemmille vanhemmille yhteisesti tai yksin toiselle vanhemmalle; 2) vanhemmalla, joka ei ole lapsen huoltaja, on sama oikeus kuin huoltajalla saada lasta koskevia salassa pidettäviä tietoja viranomaisilta ja yksityisiltä palveluntuottajilta joko kaikissa tai sopimuksessa määrätyissä asioissa; 3) lapsi asuu toisen vanhempansa luona, jos vanhemmat eivät asu yhdessä; 4) lapsi asuu vuorotellen kummankin vanhempansa luona (*vuoroasuminen*). Vanhemmat voivat sopia muun henkilön kanssa: 1) että lapsen huolto uskotaan vanhempien tai toisen vanhemman ohella kyseiselle henkilölle; tai 2) että kyseisellä henkilöllä on sama oikeus kuin huoltajalla saada lasta koskevia salassa pidettäviä tietoja viranomaisilta ja yksityisiltä palveluntuottajilta joko kaikissa tai sopimuksessa määrätyissä asioissa. Vanhemmat voivat sopia 2 momentin 1 kohdassa tarkoitetun huoltajan kanssa, että: 1) lapsi asuu kyseisen huoltajan luona; tai 2) lapsi asuu vuorotellen vanhempiensa tai toisen vanhempansa ja kyseisen huoltajan luona. Jos lapsella on vain yksi vanhempi, myös tämä voi tehdä 2 momentissa tarkoitetun sopimuksen muun henkilön kanssa ja 3 momentissa tarkoitetun sopimuksen muun huoltajan kanssa. Jos lapsella on kaksi tai useampia huoltajia, he voivat sopia keskinäisestä tehtäviensä jaosta. #### 7 a § (8.2.2019/190)Sopimus lapsen tapaamisoikeudesta Vanhemmat voivat sopia, että lapsella on oikeus pitää yhteyttä ja tavata vanhempaansa, jonka luona hän ei asu. Jos lapsella on vain yksi vanhempi, tämä voi tehdä 1 momentissa tarkoitetun sopimuksen sen henkilön kanssa, joka on vanhemman ohella lapsen huoltaja. Sopimuksista, jotka koskevat tapaamisten toteuttamista tuettuina tai valvottuina taikka valvotuin vaihdoin, säädetään 9 b §:ssä. #### 7 b § (8.2.2019/190)Vuoroasumisen ja tapaamisoikeuden ehdoista sopiminen Kun sovitaan vuoroasumisesta tai tapaamisoikeudesta, sopimuksesta tulee ilmetä vuoroasumisen taikka tapaamisen ja luonapidon tarkemmat ehdot. Vuoroasumista koskevaan sopimukseen on kirjattava, kumpi koti ilmoitetaan lapsen viralliseksi asuinpaikaksi. Tarvittaessa voidaan sopia, miten vastuu vuoroasumisen tai tapaamisoikeuden toteuttamisesta aiheutuvista kuljetuksista tai matkakuluista jakautuu osapuolten kesken.",
+   "amended": "8.2.2019/190",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "361/1983:8",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "2 luku Huoltajat ja tapaamisoikeus",
+   "section": "8",
+   "title": "Sopimuksen vahvistaminen",
+   "text": "Sopimus lapsen huollosta ja tapaamisoikeudesta on tehtävä kirjallisesti ja se on esitettävä vahvistettavaksi sille hyvinvointialueelle, jonka alueella lapsella on asuinpaikka. Terveyden ja hyvinvoinnin laitos vahvistaa sopimuksessa käytettävien lomakkeiden kaavan. (8.7.2022/626) Jos lapsella ei ole asuinpaikkaa Suomessa, sopimus on esitettävä vahvistettavaksi sille hyvinvointialueelle, jonka alueella lapsella on viimeksi ollut Suomessa asuinpaikka tai, jos lapsella ei ole ollut Suomessa asuinpaikkaa, sille hyvinvointialueelle, jonka alueella lapsen vanhemmilla tai jommallakummalla vanhemmista on asuinpaikka. Jos mikään hyvinvointialue ei edellä säädetyn nojalla ole toimivaltainen, sopimus on esitettävä vahvistettavaksi Helsingin kaupungille. (8.7.2022/626) Hyvinvointialueen on harkitessaan, voidaanko sopimus vahvistaa, otettava huomioon lapsen etu sekä lapsen omat toivomukset ja mielipide siten kuin 10 ja 11 §:ssä säädetään. Lastenvalvojan tai sen, joka on määrätty valmistelemaan sopimusten vahvistamista, tulee keskustella lapsen kanssa henkilökohtaisesti, jos lapsi tähän suostuu ja tämä on tarpeen lapsen toivomusten ja mielipiteen selvittämiseksi. Sopimus on jätettävä vahvistamatta, jos kumpikaan lapsen vanhemmista ei ole lapsen huoltaja. (8.7.2022/626) Sopimuksen vahvistamisen edellytyksenä on suostumus: 1) siltä, joka on vanhemman tai vanhempien ohella lapsen huoltaja; 2) siltä, jolle on vahvistettu oikeus saada lasta koskevia salassa pidettäviä tietoja, jos sopimuksella puututaan tähän oikeuteen; 3) 9 c §:ssä tarkoitetulta lapselle erityisen läheiseltä henkilöltä, jos sopimus voi vaikuttaa vahvistetun tapaamisoikeuden toteutumiseen. Sopimus, jonka hyvinvointialue on vahvistanut, on voimassa ja voidaan panna täytäntöön niin kuin tuomioistuimen lainvoimainen päätös. (8.7.2022/626) #### 8 a § (8.7.2022/626)Soveltaminen Ahvenanmaan maakunnassa Mitä tässä laissa säädetään hyvinvointialueista, sovelletaan Ahvenanmaan maakunnassa Ahvenanmaan maakunnan kuntiin.",
+   "amended": "8.2.2019/190",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "361/1983:9",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "2 luku Huoltajat ja tapaamisoikeus",
+   "section": "9",
+   "title": "Tuomioistuimen päätös lapsen huollosta ja tapaamisoikeudesta",
+   "text": "Tuomioistuin voi päättää, että: 1) lapsen huolto uskotaan molemmille vanhemmille yhteisesti tai yksin toiselle vanhemmalle; 2) lapsen huolto uskotaan vanhemman tai vanhempien ohella tai sijasta yhdelle tai useammalle henkilölle, joka on antanut tähän suostumuksensa; 3) vanhemmalla, joka ei ole lapsen huoltaja, tai muulla henkilöllä, joka on antanut tähän suostumuksensa, on sama oikeus kuin huoltajalla saada lasta koskevia salassa pidettäviä tietoja viranomaisilta ja yksityisiltä palveluntuottajilta joko kaikissa tai päätöksessä määrätyissä asioissa. Lisäksi tuomioistuin voi päättää, että: 1) lapsen tulee asua toisen vanhempansa luona, jos vanhemmat eivät asu yhdessä; 2) lapsen tulee asua 1 momentin 2 kohdassa tarkoitetun huoltajan luona; 3) lapsen tulee asua vuorotellen kummankin vanhempansa luona; 4) lapsen tulee asua vuorotellen vanhempiensa tai toisen vanhempansa ja 1 momentin 2 kohdassa tarkoitetun huoltajan luona; 5) lapsella on oikeus pitää yhteyttä ja tavata vanhempaansa, jonka luona lapsi ei asu. Jos vanhemmat tai toinen heistä ovat lapsensa huoltajia, tuomioistuin voi uskoa lapsen huollon 1 momentin 2 kohdan mukaisesti vanhemman tai vanhempien sijasta yhdelle tai useammalle henkilölle vain, jos tähän on lapsen kannalta erittäin painavia syitä. Tuomioistuin voi tarvittaessa antaa määräyksiä huoltajan tehtävistä, oikeuksista ja velvollisuuksista sekä, jos lapsella on kaksi tai useampia huoltajia, tuomioistuin voi päättää tehtävien jaosta huoltajien kesken. #### 9 a § (8.2.2019/190)Tarkemmat määräykset vuoroasumisesta ja tapaamisoikeudesta Vuoroasumisesta tai tapaamisoikeudesta päättäessään tuomioistuimen tulee antaa tarkemmat määräykset vuoroasumisen taikka tapaamisen ja luonapidon ehdoista. Ennen vuoroasumista koskevan päätöksen tekemistä tuomioistuimen on otettava omasta aloitteestaan käsiteltäväksi päätöksen vaikutus lapsen kotikuntalain (201/1994) mukaiseen asuinpaikkaan. Tuomioistuimen tulee määrätä, kumpi koti ilmoitetaan lapsen viralliseksi asuinpaikaksi. Tuomioistuin voi tarvittaessa määrätä, miten vastuu vuoroasumisen tai tapaamisoikeuden toteuttamisesta aiheutuvista kuljetuksista tai matkakuluista jakautuu asiaan osallisten kesken. Vastuun jakamista harkittaessa on otettava huomioon heidän kykynsä vastata kuljettamisesta tai kustannuksista sekä muut olosuhteet. #### 9 b § (8.2.2019/190)Tuetut ja valvotut tapaamiset sekä valvotut vaihdot Vanhemmat voivat sopia, että lapsen ja vanhemman väliset tapaamiset toteutetaan tuettuina tai valvottuina taikka että tapaamiset aloitetaan ja lopetetaan valvotusti (*valvotut vaihdot*). Hyvinvointialue voi vahvistaa sopimuksen siten kuin 8 §:ssä säädetään, jos tuki tai valvonta on tarpeen lapsen edun kannalta perustellusta syystä. Tapaamiset voidaan vahvistaa valvotuiksi vain, jos tapaamisten tukeminen tai valvotut vaihdot eivät riitä turvaamaan lapsen etua. (8.7.2022/626) Samoin edellytyksin kuin hyvinvointialue voi vahvistaa sopimuksen, tuomioistuin voi päättää, että tapaamiset toteutetaan tuettuina tai valvottuina taikka valvotuin vaihdoin. (8.7.2022/626) Jos on perusteltua aihetta epäillä, että lapsi aiotaan viedä luvattomasti pois maasta, tuomioistuin voi määrätä valvotun tapaamisen edellytykseksi, että vanhemman, jota lapsella on oikeus tavata, on luovutettava oma ja hänen hallussaan oleva lapsen voimassa oleva passi sekä muut matkustusasiakirjat valvojalle tapaamisen ajaksi. Tuettujen ja valvottujen tapaamisten sekä valvottujen vaihtojen järjestämisestä säädetään sosiaalihuoltolaissa (1301/2014). #### 9 c § (8.2.2019/190)Lapsen oikeus tavata muuta henkilöä kuin vanhempaansa Lapselle voidaan vahvistaa oikeus tavata hänelle erityisen läheistä henkilöä, jonka kanssa hänellä on lapsen ja vanhemman väliseen suhteeseen verrattava vakiintunut suhde. Tapaamisoikeus vahvistetaan tuomioistuimen päätöksellä. Tässä pykälässä tarkoitettua tapaamisoikeutta vahvistettaessa ja toteutettaessa sovelletaan muuten, mitä lapsen ja vanhemman välisestä tapaamisoikeudesta säädetään. #### 9 d § (8.2.2019/190)Tapaamisoikeuden turvaaminen Tuomioistuin voi tapaamisoikeudesta päättäessään velvoittaa vanhemman tai huoltajan, jonka luona lapsi asuu, sakon uhalla sallimaan tapaamiset sekä ryhtymään muihin tapaamisten toteuttamiseksi tarvittaviin toimiin siten kuin päätöksessä määrätään, jos tämän vanhemman tai huoltajan aikaisemman toiminnan perusteella on aihetta epäillä, että hän ei tulisi vapaaehtoisesti noudattamaan tapaamisoikeutta koskevaa päätöstä. Uhkasakon asettamiseen sovelletaan muuten, mitä lapsen huoltoa ja tapaamisoikeutta koskevan päätöksen täytäntöönpanosta annetun lain (619/1996) 18, 20 ja 28 §:ssä säädetään. Tämän pykälän mukaisesti asetettu uhkasakko voidaan tuomita maksettavaksi lapsen huoltoa ja tapaamisoikeutta koskevan päätöksen täytäntöönpanosta annetun lain säännöksiä noudattaen.",
+   "amended": "8.2.2019/190",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "361/1983:10",
+   "act": "361/1983",
+   "actTitle": "Laki lapsen huollosta ja tapaamisoikeudesta",
+   "chapter": "2 luku Huoltajat ja tapaamisoikeus",
+   "section": "10",
+   "title": "Huoltoa ja tapaamisoikeutta koskevan asian ratkaiseminen",
+   "text": "Lapsen huoltoa ja tapaamisoikeutta koskeva asia on ratkaistava ennen kaikkea lapsen edun mukaisesti. Tässä tarkoituksessa on erityisesti kiinnitettävä huomiota siihen, miten 1 ja 2 §:ssä säädetyt huollon ja tapaamisoikeuden tavoitteet parhaiten toteutuvat vastaisuudessa. Tehtäessä ratkaisua siitä, onko lapsen huolto uskottava molemmille vanhemmille yhteisesti vai toiselle heistä, on 1 momentissa säädetyn lisäksi kiinnitettävä huomiota erityisesti vanhempien kykyyn asettaa lapsen tarpeet vanhempien välisten ristiriitojen edelle. Tehtäessä ratkaisua lapsen asumisesta ja tapaamisoikeudesta on otettava 1 momentissa säädetyn lisäksi huomioon erityisesti lapsen ikä ja kehitystaso, lapsen luonne ja taipumukset, lapsen mahdolliset erityistarpeet, vanhempien asuinpaikkojen välinen etäisyys sekä vanhempien kyky ottaa yhdessä vastuu lasta koskevista asioista ja suojella lasta kaikenlaiselta väkivallalta 1 §:ssä tarkoitetulla tavalla. Asia, joka koskee lapsen huollon uskomista molemmille vanhemmille yhteisesti tai toiselle heistä taikka lapsen asumista vanhempansa luona tai lapsen oikeutta tavata vanhempaansa, on ratkaistava vanhempien sopimalla tavalla, jos vanhemmat tai toinen heistä ovat lapsensa huoltajia eikä ole aihetta olettaa, että tämä ratkaisu olisi vastoin lapsen etua.",
+   "amended": "8.2.2019/190",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1983/361"
+  },
+  {
+   "id": "704/1975:1",
+   "act": "704/1975",
+   "actTitle": "Laki lapsen elatuksesta",
+   "chapter": "1 luku Oikeus elatukseen ja elatusvastuu",
+   "section": "1",
+   "title": "",
+   "text": "Lapsella on oikeus riittävään elatukseen. Se käsittää lapsen kehitystason mukaisten aineellisten ja henkisten tarpeiden tyydyttämisen, lapsen tarvitseman hoidon ja koulutuksen sekä tästä aiheutuvat kustannukset.",
+   "amended": "",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1975/704"
+  },
+  {
+   "id": "704/1975:2",
+   "act": "704/1975",
+   "actTitle": "Laki lapsen elatuksesta",
+   "chapter": "1 luku Oikeus elatukseen ja elatusvastuu",
+   "section": "2",
+   "title": "",
+   "text": "Vanhemmat vastaavat lapsen elatuksesta kykynsä mukaan. Vanhempien elatuskykyä arvioitaessa otetaan huomioon heidän ikänsä, työkykynsä ja mahdollisuutensa osallistua ansiotyöhön, käytettävissä olevien varojen määrä sekä heidän lakiin perustuva muu elatusvastuunsa. Vanhempien elatusvastuun laajuutta arvioitaessa otetaan huomioon myös lapsen kyky ja mahdollisuudet itse vastata elatuksestaan sekä seikat, joiden johdosta vanhemmille ei aiheudu lapsen elatuksesta kustannuksia tai ne ovat vähäiset.",
+   "amended": "",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1975/704"
+  },
+  {
+   "id": "704/1975:3",
+   "act": "704/1975",
+   "actTitle": "Laki lapsen elatuksesta",
+   "chapter": "1 luku Oikeus elatukseen ja elatusvastuu",
+   "section": "3",
+   "title": "",
+   "text": "Lapsen oikeus saada elatusta vanhemmiltaan päättyy, kun hän täyttää kahdeksantoista vuotta. Vanhemmat vastaavat lapsen koulutuksesta aiheutuvista kustannuksista myös sen jälkeen, kun lapsi on täyttänyt kahdeksantoista vuotta, mikäli se harkitaan kohtuulliseksi. Tällöin otetaan erityisesti huomioon lapsen taipumukset, koulutuksen kestoaika, siitä aiheutuvien kustannusten määrä sekä lapsen mahdollisuudet koulutuksen päätyttyä itse vastata koulutuksestaan aiheutuneista kustannuksista.",
+   "amended": "",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1975/704"
+  },
+  {
+   "id": "704/1975:4",
+   "act": "704/1975",
+   "actTitle": "Laki lapsen elatuksesta",
+   "chapter": "2 luku Elatusapua koskevat yleiset säännökset",
+   "section": "4",
+   "title": "",
+   "text": "Vanhempi voidaan velvoittaa suorittamaan lapselle elatusapua, jos: 1) hän ei muulla tavoin huolehdi lapsen elatuksesta; 2) lapsi ei asu pysyvästi hänen luonaan; tai 3) lapsi asuu vuorotellen hänen ja toisen vanhempansa tai muun huoltajansa luona. Elatusavun määrä ja sen suorittamistapa vahvistetaan sopimuksella tai tuomiolla.",
+   "amended": "8.2.2019/192",
+   "url": "https://www.finlex.fi/fi/lainsaadanto/1975/704"
+  }
+ ]
+}

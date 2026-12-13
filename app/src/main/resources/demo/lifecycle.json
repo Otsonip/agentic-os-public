@@ -1,0 +1,46 @@
+{
+  "id": "lifecycle",
+  "title": "agentic·os — the life of one request",
+  "meta": {
+    "domain": "our own system",
+    "note": "The bookkeeping made visible: every step leaves a trace, and every trace can be read afterwards."
+  },
+  "nodes": [
+    {
+      "id": "l1", "type": "Process.Linear", "label": "Session",
+      "description": "A conversation with a transcript and a surface; it survives a restart.",
+      "duration": { "type": "triangular", "min": 1, "mode": 2, "max": 5 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": ["l2"]
+    },
+    {
+      "id": "l2", "type": "Process.Linear", "label": "Turn",
+      "description": "One model call that gets only the tools offered to it.",
+      "duration": { "type": "triangular", "min": 300, "mode": 900, "max": 2500 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": ["l3"]
+    },
+    {
+      "id": "l3", "type": "Document.Evidence", "label": "Tool call",
+      "description": "The arguments are validated; a rejection comes back as a correction (attempt n/4), not as the person's mistake.",
+      "duration": { "type": "triangular", "min": 2, "mode": 20, "max": 80 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": ["l4", "l5"]
+    },
+    {
+      "id": "l4", "type": "Process.Parallel", "label": "Artifact",
+      "description": "A finished step writes its answer to a file; a new run makes a new version.",
+      "duration": { "type": "triangular", "min": 1, "mode": 3, "max": 10 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": ["l6"]
+    },
+    {
+      "id": "l5", "type": "Process.Parallel", "label": "Gate",
+      "description": "If a step needs approval the run stops; a rejection marks what is behind it as blocked.",
+      "duration": { "type": "triangular", "min": 0, "mode": 0, "max": 1 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": ["l6"]
+    },
+    {
+      "id": "l6", "type": "Document.Legal", "label": "Audit",
+      "description": "The decision is recorded: who, what, whether it was allowed, and why. The same file the gates read.",
+      "duration": { "type": "triangular", "min": 1, "mode": 2, "max": 6 },
+      "unit": "ms", "parameters": {}, "sensitivity": {}, "cost": 0, "children": []
+    }
+  ]
+}

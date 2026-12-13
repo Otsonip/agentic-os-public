@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>agentic·os — reports</title>
+  <link rel="stylesheet" href="/app.css"/>
+  <link rel="icon" href="/brand/icon/favicon.svg" type="image/svg+xml"/>
+  <meta name="theme-color" content="#05060c"/>
+</head>
+<body class="page">
+  <main class="wrap">
+    <header class="rpt-head">
+      <h1>Reports</h1>
+      <p class="muted" th:text="${summary}">0 reports</p>
+    </header>
+
+    <div class="empty" th:if="${#lists.isEmpty(rows)}">
+      Nothing reported yet. Ctrl+K → “Report a bug” files one, and so can the agent when it gets stuck.
+    </div>
+
+    <ul class="rpt-list" th:unless="${#lists.isEmpty(rows)}">
+      <li class="rpt-item" th:each="r : ${rows}">
+        <a class="rpt-link" th:href="@{'/reports/' + ${r.id}}">
+          <span class="rpt-kind" th:classappend="${r.kind}" th:text="${r.kind}">bug</span>
+          <span class="rpt-title" th:text="${r.title}">title</span>
+          <span class="rpt-meta">
+            <span th:text="${r.source}">human</span>
+            <span th:if="${r.shot}" class="rpt-shot-dot" title="has a screenshot">▣</span>
+            <span th:text="${r.area}">chat</span>
+            <span th:if="${r.opened}" class="rpt-work" title="opened as work">work</span>
+            <time th:text="${r.when}">time</time>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </main>
+  <div th:replace="~{shell :: bar('')}"></div>
+  <script src="/report.js"></script>
+</body>
+</html>

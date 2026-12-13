@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>impl-B · WebHID + SBS probe</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #05080d; color: #dbe7f5;
+    font: 14px/1.5 "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  #screen { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #screen canvas { position: absolute; inset: 0; }
+  #cv2 { z-index: 0; }                 /* WebGPU world */
+  #cv { z-index: 1; background: transparent; }   /* 2D HUD + marks on top */
+  /* teleport blink: instant translation is far easier to take with a quick fade */
+  #fade { position: fixed; inset: 0; background: #05080d; opacity: 0;
+    pointer-events: none; z-index: 4; transition: none; }
+
+  #panel, #panelMirror {
+    position: fixed; left: 16px; top: 16px; width: 380px; padding: 14px 16px;
+    background: rgba(8,14,22,.86); border: 1px solid rgba(110,170,240,.25);
+    border-radius: 12px; backdrop-filter: blur(8px); z-index: 5;
+  }
+  h1 { font-size: 15px; margin: 0 0 4px; letter-spacing: .04em; }
+  .sub { color: #7d93ac; font-size: 12px; margin-bottom: 12px; }
+  button {
+    background: #10243c; color: #cfe4fb; border: 1px solid #2b4a70;
+    padding: 8px 14px; border-radius: 8px; font: inherit; cursor: pointer;
+  }
+  button:hover { background: #16314e; }
+  button:disabled { opacity: .45; cursor: default; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .btns button { padding: 6px 10px; }
+  .btns button.on { background: #1d4a72; border-color: #4d90c9; }
+  #panelMirror { left: calc(50% + 16px); }
+  /* collapsed HUD: a single small button, everything else hidden */
+  #panel.collapsed, #panelMirror.collapsed { width: auto; padding: 6px; }
+  #panel.collapsed > :not(.btns), #panelMirror.collapsed > :not(.btns) { display: none; }
+  #panel.collapsed .btns, #panelMirror.collapsed .btns { margin: 0; }
+  #panel.collapsed .btns button:not(.collapse),
+  #panelMirror.collapsed .btns button:not(.collapse) { display: none; }
+  .btns button.collapse { padding: 6px 9px; min-width: 34px; }
+  #log { position: fixed; left: 16px; bottom: 16px; width: 372px; max-height: 110px;
+    overflow: auto; margin: 0; padding: 8px 10px; background: rgba(8,14,22,.8);
+    border: 1px solid rgba(110,170,240,.18); border-radius: 8px;
+    font: 10px/1.4 "Cascadia Mono", monospace; color: #7f96ad; white-space: pre-wrap; }
+  .row { display: flex; justify-content: space-between; gap: 10px;
+    font: 12px/1.7 "Cascadia Mono", Consolas, monospace; color: #9db2c8; }
+  .row b { color: #e7f1fb; font-weight: 600; }
+  .ok { color: #5fe3a1; } .warn { color: #ffc861; } .bad { color: #ff8080; }
+  #log { margin-top: 10px; max-height: 150px; overflow: auto; font: 11px/1.45 monospace;
+    color: #7f96ad; white-space: pre-wrap; }
+  .big { font: 600 30px/1.1 "Cascadia Mono", monospace; color: #eaf4ff; }
+  .lbl { color: #6f8aa8; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+  .sep { height: 1px; background: rgba(110,170,240,.16); margin: 12px 0; }
+</style>
+</head>
+<body>
+<div id="screen"><canvas id="cv2"></canvas><canvas id="cv"></canvas></div>
+<div id="fade"></div>
+
+<div id="panel">
+  <h1>impl-B · WebHID + SBS</h1>
+  <div class="sub">IMU straight into the browser, no bridge. Same device: RayNeo GT 3941:AF50.</div>
+
+  <div class="btns">
+    <button data-action="connect" id="connect">Connect the glasses</button>
+    <button data-action="wake" id="wake">Wake</button>
+    <button data-action="marks" id="marks">KULMAT</button>
+    <button data-action="hud-" id="huddown">−</button>
+    <button data-action="hud+" id="hudup">+</button>
+    <button data-action="collapse" class="collapse" id="collapseBtn" title="collapse the HUD">▾</button>
+  </div>
+  <div class="sub" style="margin-top:2px">Wake sends the manufacturer's HID commands
+    (66 00 / 01 / 3c) — use it only if the stream does not start on its own.</div>
+
+  <div class="sep"></div>
+  <div class="lbl">yaw</div>
+  <div class="big" id="yaw">—</div>
+  <div class="row"><span>pitch</span><b id="pitch">—</b></div>
+  <div class="row"><span>paikka</span><b id="pos">—</b></div>
+  <div class="row"><span>tahti</span><b id="hz">—</b></div>
+  <div class="row"><span>paketteja</span><b id="n">0</b></div>
+  <div class="row"><span>viimeisin raportti</span><b id="age">—</b></div>
+  <div class="row"><span>accel m/s²</span><b id="acc">—</b></div>
+  <div class="row"><span>gyro °/s</span><b id="gyr">—</b></div>
+  <div class="row"><span>mag</span><b id="mag">—</b></div>
+  <div class="row"><span>suunta</span><b id="head">—</b></div>
+  <div class="row"><span>light</span><b id="light">day</b></div>
+  <div class="row"><span>status</span><b id="status" class="warn">not connected</b></div>
+  <div class="row"><span>display</span><b id="mode">—</b></div>
+  <div class="row"><span>resoluutio</span><b id="res">—</b></div>
+</div>
+
+<div id="panelMirror">
+  <h1>impl-B · WebHID + SBS</h1>
+  <div class="sub">IMU straight into the browser, no bridge. Same device: RayNeo GT 3941:AF50.</div>
+
+  <div class="btns">
+    <button data-action="connect">Connect the glasses</button>
+    <button data-action="wake">Wake</button>
+    <button data-action="marks">KULMAT</button>
+    <button data-action="hud-">−</button>
+    <button data-action="hud+">+</button>
+    <button data-action="collapse" class="collapse">▾</button>
+  </div>
+  <div class="sub" style="margin-top:2px">Wake sends the manufacturer's HID commands
+    (66 00 / 01 / 3c) — use it only if the stream does not start on its own.</div>
+
+  <div class="sep"></div>
+  <div class="lbl">yaw</div>
+  <div class="big" id="yawR">—</div>
+  <div class="row"><span>pitch</span><b id="pitchR">—</b></div>
+  <div class="row"><span>tahti</span><b id="hzR">—</b></div>
+  <div class="row"><span>paketteja</span><b id="nR">0</b></div>
+  <div class="row"><span>viimeisin raportti</span><b id="ageR">—</b></div>
+  <div class="row"><span>accel m/s²</span><b id="accR">—</b></div>
+  <div class="row"><span>gyro °/s</span><b id="gyrR">—</b></div>
+  <div class="row"><span>mag</span><b id="magR">—</b></div>
+  <div class="row"><span>suunta</span><b id="headR">—</b></div>
+  <div class="row"><span>light</span><b id="lightR">day</b></div>
+  <div class="row"><span>status</span><b id="statusR" class="warn">not connected</b></div>
+  <div class="row"><span>display</span><b id="modeR">—</b></div>
+  <div class="row"><span>resoluutio</span><b id="resR">—</b></div>
+</div>
+
+<pre id="log"></pre>
+
+<script>
+const VENDOR = 0x3941, PRODUCT = 0xAF50;
+
+const el = {
+  connect: document.getElementById('connect'),
+  wake: document.getElementById('wake'),
+  yaw: document.getElementById('yaw'),
+  hz: document.getElementById('hz'),
+  n: document.getElementById('n'),
+  len: document.getElementById('len'),
+  age: document.getElementById('age'),
+  acc: document.getElementById('acc'),
+  gyr: document.getElementById('gyr'),
+  status: document.getElementById('status'),
+  mode: document.getElementById('mode'),
+  res: document.getElementById('res'),
+  log: document.getElementById('log'),
+};
+function log(msg) {
+  el.log.textContent += msg + '\n';
+  el.log.scrollTop = el.log.scrollHeight;
+}
+
+const panelRefs = {
+  left: document.getElementById('panel'),
+  right: document.getElementById('panelMirror'),
+  log: document.getElementById('log'),
+};
+let currentModeText = '—';
+let currentResText = '—';
+let gpuOn = false;      // WebGPU world layer active
+let gpuView = null;     // { render(cam, toeIn, w, h, split) }
+
+// ---- HUD: two identical DOM panels (#panel and #panelMirror). Values are
+// written through txt(), which appends 'R' for the mirrored copy.
+function txt(id, value, cls) {
+  for (const suffix of ['', 'R']) {
+    const n = document.getElementById(id + suffix);
+    if (!n) continue;
+    if (n.textContent !== value) n.textContent = value;
+    if (cls !== undefined && n.className !== cls) n.className = cls;
+  }
+}
+
+function applyHudScale() {
+  for (const p of [document.getElementById('panel'), document.getElementById('panelMirror')]) {
+    if (p) p.style.zoom = String(hudScale);
+  }
+}
+
+function applyCollapse() {
+  for (const p of [document.getElementById('panel'), document.getElementById('panelMirror')]) {
+    if (!p) continue;
+    p.classList.toggle('collapsed', hudCollapsed);
+    p.querySelectorAll('.collapse').forEach((b) => {
+      b.textContent = hudCollapsed ? '▸' : '▾';
+      b.title = hudCollapsed ? 'expand the HUD' : 'collapse the HUD';
+    });
+  }
+}
+
+// ------------------------------------------------------------------ SBS canvas
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.floor(innerWidth * dpr);
+  cv.height = Math.floor(innerHeight * dpr);
+  draw();
+}
+addEventListener('resize', resize);
+
+let stereoAuto = true;
+let stereoOverride = null;      // null = auto, true/false = manual (key S)
+let lastModeText = '';
+let modeChangedAt = 0;
+let hudScale = parseFloat(localStorage.getItem('hudScale') || '1') || 1;
+let marksOn = (localStorage.getItem('marksOn') || '1') === '1';
+let hudCollapsed = (localStorage.getItem('hudCollapsed') || '0') === '1';
+let connected = false;
+// the open HIDDevice, kept in a ref so the wake button can reach it before and
+// after a reconnect; it was referenced but never declared, which threw
+// "activeDevRef is not defined" right after the device opened
+const activeDevRef = { dev: null };
+let hits = [];   // clickable chips for the current frame (canvas pixels)
+let viewOriginX = 0;
+
+const winAspect = () => innerWidth / innerHeight;
+const screenAspect = () => (screen.width || innerWidth) / (screen.height || innerHeight);
+
+// The glasses switch between 1920x1080 (2D) and a double-wide mode (3D/SBS), and
+// that is a real display-mode change: screen.*, the viewport and a resize event
+// all follow it. Fullscreen on that display is where it matters.
+function stereoActive() {
+  if (stereoOverride !== null) return stereoOverride;
+  const a = document.fullscreenElement ? winAspect() : screenAspect();
+  return stereoAuto && a > 1.9;
+}
+
+function chip(x, y, width, height, label, active, action, fs) {
+  ctx.beginPath();
+  const r = Math.min(7, height / 2);
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + width, y, x + width, y + height, r);
+  ctx.arcTo(x + width, y + height, x, y + height, r);
+  ctx.arcTo(x, y + height, x, y, r);
+  ctx.arcTo(x, y, x + width, y, r);
+  ctx.fillStyle = active ? 'rgba(34,76,116,.95)' : 'rgba(10,20,32,.85)';
+  ctx.fill();
+  ctx.strokeStyle = active ? 'rgba(127,227,255,.85)' : 'rgba(120,190,255,.32)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = active ? '#bff0ff' : '#cfe4fb';
+  ctx.font = `${fs}px "Cascadia Mono", monospace`;
+  ctx.textAlign = 'center';
+  ctx.fillText(label, x + width / 2, y + height / 2 + fs * 0.35);
+  ctx.textAlign = 'left';
+  hits.push({ x: x + viewOriginX, y, w: width, h: height, action });
+}
+
+function cornerMarks(x, w, h, name) {
+  const m = Math.round(h * 0.05);
+  const len = Math.round(h * 0.045);
+  const fs = Math.round(h * 0.026);
+  ctx.strokeStyle = 'rgba(95,227,255,.6)';
+  ctx.fillStyle = 'rgba(95,227,255,.8)';
+  ctx.lineWidth = 2;
+  ctx.font = `600 ${fs}px "Cascadia Mono", monospace`;
+
+  for (const [cx, cy] of [
+    [x + m, m], [x + w - m, m], [x + m, h - m], [x + w - m, h - m],
+  ]) {
+    ctx.beginPath(); ctx.moveTo(cx - len / 2, cy); ctx.lineTo(cx + len / 2, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - len / 2); ctx.lineTo(cx, cy + len / 2); ctx.stroke();
+  }
+
+  // exactly one letter per half, in its outer bottom corner: L left, R right
+  if (name === 'LEFT') {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('L', x + m + len * 0.7, h - m - len * 0.35);
+  } else if (name === 'RIGHT') {
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('R', x + w - m - len * 0.7, h - m - len * 0.35);
+  }
+  ctx.textBaseline = 'alphabetic';
+}
+
+// ---------------------------------------------------------------- 3D scene
+// Minimal perspective renderer: the same maths a GPU would do, just on the 2D
+// canvas, so the probe needs no WebGL dependency while still being real 3D.
+function toCam(p, cam) {
+  const [x, y, z] = p;
+  const cr = Math.cos(-cam.roll), sr = Math.sin(-cam.roll);
+  const x1 = x * cr - y * sr;
+  const y1 = x * sr + y * cr;
+  const cp = Math.cos(-cam.pitch), sp = Math.sin(-cam.pitch);
+  const y2 = y1 * cp - z * sp;
+  const z2 = y1 * sp + z * cp;
+  const cyw = Math.cos(-cam.yaw), syw = Math.sin(-cam.yaw);
+  return [x1 * cyw + z2 * syw, y2, -x1 * syw + z2 * cyw];
+}
+
+function projCam(pc, f, cx, cy) {
+  const d = -pc[2];
+  if (d <= 0.2) return null;
+  return { x: cx + f * pc[0] / d, y: cy - f * pc[1] / d, z: d };
+}
+
+function project(p, cam, f, cx, cy) {
+  return projCam(toCam(p, cam), f, cx, cy);
+}
+
+// A grid line runs through the viewer, so one end is always behind the camera.
+// Clip the segment at the near plane instead of dropping the whole line.
+function segment(a, b, cam, f, cx, cy) {
+  const near = -0.2;
+  let A = toCam(a, cam);
+  let B = toCam(b, cam);
+  if (A[2] > near && B[2] > near) return null;
+  if (A[2] > near || B[2] > near) {
+    const t = (near - A[2]) / (B[2] - A[2]);
+    const X = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, near];
+    if (A[2] > near) A = X; else B = X;
+  }
+  const pa = projCam(A, f, cx, cy);
+  const pb = projCam(B, f, cx, cy);
+  return pa && pb ? [pa, pb] : null;
+}
+
+const DECK = [
+  ['LOOP', '#5fd0ff'], ['GRAPH', '#7de3a0'], ['SIM', '#ffc861'], ['SURFACE', '#c39bff'],
+  ['COORD', '#ff9f7a'], ['SANDBOX', '#66d9d0'], ['POSE', '#8ab4ff'], ['NEXT', '#ff8fb1'],
+];
+
+function drawScene(w, h, f, cx, cy, cam, theme) {
+  const dpr = devicePixelRatio || 1;
+  const T = theme || DEFAULT_THEME;
+  const rgba = (c, a) => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},` +
+    `${Math.round(c[2] * 255)},${a})`;
+
+  // ---- sky gradient (head-locked horizon follows pitch)
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, rgba(T.skyTop, 1));
+  sky.addColorStop(0.58, rgba(T.skyHorizon, 1));
+  sky.addColorStop(1, rgba(T.skyHorizon, 1));
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  // ---- sand below the horizon line
+  const horizonY = cy + f * Math.tan(cam.pitch);
+  if (horizonY < h) {
+    const g = ctx.createLinearGradient(0, horizonY, 0, h);
+    g.addColorStop(0, rgba(T.skyHorizon, 1));
+    g.addColorStop(0.14, rgba(T.ground, 1));
+    g.addColorStop(1, rgba(T.ground, 1));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, horizonY, w, h - horizonY);
+  }
+
+  // ---- 360° floor grid on y = -1.5
+  ctx.lineWidth = 1 * dpr;
+  for (let x = -22; x <= 22; x += 2) {
+    const s = segment([x, -1.5, -22], [x, -1.5, 22], cam, f, cx, cy);
+    if (!s) continue;
+    const fade = Math.max(0.04, 0.42 - Math.abs(x) * 0.012) * (T.gridScale ?? 1);
+    ctx.strokeStyle = `rgba(150,190,220,${fade})`;
+    ctx.beginPath(); ctx.moveTo(s[0].x, s[0].y); ctx.lineTo(s[1].x, s[1].y); ctx.stroke();
+  }
+  for (let z = -22; z <= 22; z += 2) {
+    const s = segment([-22, -1.5, z], [22, -1.5, z], cam, f, cx, cy);
+    if (!s) continue;
+    const fade = Math.max(0.04, 0.34 - Math.abs(z) * 0.012) * (T.gridScale ?? 1);
+    ctx.strokeStyle = `rgba(150,190,220,${fade})`;
+    ctx.beginPath(); ctx.moveTo(s[0].x, s[0].y); ctx.lineTo(s[1].x, s[1].y); ctx.stroke();
+  }
+
+  // ---- one floor arc per zone
+  ctx.lineWidth = 2.5 * dpr;
+  for (const zone of (worldMod ? worldMod.ZONES : [])) {
+    const base = zone.yaw * Math.PI / 180, span = 25 * Math.PI / 180, steps = 12;
+    ctx.strokeStyle = rgba(zone.accent, 0.8);
+    for (let i = 0; i < steps; i++) {
+      const a1 = base - span + 2 * span * (i / steps);
+      const a2 = base - span + 2 * span * ((i + 1) / steps);
+      const s = segment(
+        [Math.sin(a1) * 12, -1.49, -Math.cos(a1) * 12],
+        [Math.sin(a2) * 12, -1.49, -Math.cos(a2) * 12], cam, f, cx, cy);
+      if (!s) continue;
+      ctx.beginPath(); ctx.moveTo(s[0].x, s[0].y); ctx.lineTo(s[1].x, s[1].y); ctx.stroke();
+    }
+  }
+
+  // ---- eight panels on an arc, drawn far to near
+  const R = 6, PW = 2.3, PH = 1.3;
+  const cards = DECK.map(([label, colour], i) => {
+    const a = (i / DECK.length) * Math.PI * 2;
+    const c = [Math.sin(a) * R, 0, -Math.cos(a) * R];
+    const right = [Math.cos(a), 0, Math.sin(a)];
+    return { label, colour, c, right, depth: Math.hypot(c[0], c[2]) };
+  }).sort((p, q) => q.depth - p.depth);
+
+  for (const card of cards) {
+    const corners = [
+      [card.c[0] - card.right[0] * PW / 2, card.c[1] + PH / 2, card.c[2] - card.right[2] * PW / 2],
+      [card.c[0] + card.right[0] * PW / 2, card.c[1] + PH / 2, card.c[2] + card.right[2] * PW / 2],
+      [card.c[0] + card.right[0] * PW / 2, card.c[1] - PH / 2, card.c[2] + card.right[2] * PW / 2],
+      [card.c[0] - card.right[0] * PW / 2, card.c[1] - PH / 2, card.c[2] - card.right[2] * PW / 2],
+    ].map((p) => project(p, cam, f, cx, cy));
+
+    if (corners.some((p) => !p)) continue;
+    const mid = project(card.c, cam, f, cx, cy);
+    if (!mid) continue;
+
+    ctx.beginPath();
+    ctx.moveTo(corners[0].x, corners[0].y);
+    for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(8,14,22,.86)';
+    ctx.fill();
+    ctx.strokeStyle = card.colour;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    const scale = Math.min(1.6, 6 / Math.max(1, mid.z));
+    ctx.fillStyle = card.colour;
+    ctx.font = `600 ${Math.max(9, Math.round(h * 0.026 * scale))}px "Cascadia Mono", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(card.label, mid.x, mid.y);
+  }
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+}
+
+function draw() {
+  const W = cv.width, H = cv.height;
+  hits = [];
+  // ?cam= is a locked test view: skip the smoothing so a single draw() call
+  // produces exactly the requested angle (the render loop is rAF-driven and a
+  // background tab throttles it, so tests must not depend on many frames)
+  if (CAM_LOCK) {
+    view.yaw = pose.yaw; view.pitch = pose.pitch; view.roll = pose.roll;
+  }
+  const sbs = stereoActive();
+  const full = document.fullscreenElement ? 'fullscreen' : 'window';
+  const modeText = `${sbs ? 'SBS' : '2D'} ${winAspect().toFixed(2)}:1 · ${full}`;
+  if (modeText !== lastModeText) {
+    lastModeText = modeText;
+    modeChangedAt = performance.now();
+  }
+  currentModeText = modeText;
+  currentResText = `${Math.round(screen.width * devicePixelRatio)}×` +
+    `${Math.round(screen.height * devicePixelRatio)} px` +
+    (stereoOverride === null ? '' : ' · manual');
+
+  // one HUD in 2D; in SBS the same HUD is mirrored into each half.
+  // visibility is only touched when it actually changes (no per-frame DOM work)
+  const wantRight = sbs ? 'block' : 'none';
+  if (panelRefs.right && panelRefs.right.style.display !== wantRight) {
+    panelRefs.right.style.display = wantRight;
+  }
+  const wantLog = (sbs || CLEAN) ? 'none' : 'block';
+  if (panelRefs.log && panelRefs.log.style.display !== wantLog) {
+    panelRefs.log.style.display = wantLog;
+  }
+
+  if (gpuOn) {
+    ctx.clearRect(0, 0, W, H);        // the WebGPU canvas below paints the world
+    if (gpuView) {
+      const toeIn = Math.atan((0.0635 / 2) / 6.0);
+      gpuView.render({
+        yaw: view.yaw * Math.PI / 180,
+        pitch: view.pitch * Math.PI / 180,
+        roll: view.roll * Math.PI / 180,
+        pos: [eye.x, eye.y, eye.z],
+      }, toeIn, W, H, sbs, themeNow());
+    }
+  } else {
+    ctx.fillStyle = '#05080d';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  const views = sbs ? [[0, W / 2, 'LEFT', -1], [W / 2, W / 2, 'RIGHT', 1]] : [[0, W, 'MONO', 0]];
+  for (const [x, w, name, eye] of views) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, 0, w, H);
+    ctx.clip();
+    ctx.translate(x, 0);              // viewport space: UI is never parallax-shifted
+    viewOriginX = x;
+    const h = H, half = w / 2;
+
+    // ---- world: real perspective projection, camera driven by the head pose
+    ctx.save();
+    const eyeYaw = (eye === 0 ? 0 : eye * Math.atan((0.0635 / 2) / 6.0)); // IPD toe-in at 6 m
+    const cam = {
+      yaw: (view.yaw * Math.PI / 180) + eyeYaw,
+      pitch: view.pitch * Math.PI / 180,
+      roll: view.roll * Math.PI / 180,
+    };
+    const hfov = 40 * Math.PI / 180;
+    const f = (w / 2) / Math.tan(hfov / 2);
+    if (!gpuOn) drawScene(w, h, f, w / 2, h / 2, cam, themeNow());
+    ctx.restore();
+
+    // head-locked title stays put (it is HUD, not world)
+    ctx.save();
+    ctx.fillStyle = 'rgba(95,208,255,.85)';
+    ctx.font = `600 ${Math.round(H * 0.055)}px "Segoe UI", system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('STEREO', half, H * 0.13);
+    ctx.fillStyle = 'rgba(142,167,194,.8)';
+    ctx.font = `${Math.round(H * 0.024)}px "Cascadia Mono", monospace`;
+    ctx.fillText('agentic·os · impl-B SBS probe', half, H * 0.17);
+    ctx.restore();
+
+    // ---- UI per eye is the DOM panel (mirrored in SBS); only the marks live here
+    if (marksOn) cornerMarks(0, w, h, name);
+
+    ctx.restore();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,.10)';
+  ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+
+  // brief on-screen readout when the display mode changes, so it is visible in
+  // the glasses themselves (and in both eyes when SBS)
+  if (performance.now() - modeChangedAt < 1800) {
+    const txt = `${screen.width}×${screen.height} → ${sbs ? 'SBS' : '2D'}`;
+    const fs = Math.round(H * 0.045);
+    ctx.save();
+    ctx.font = `600 ${fs}px "Cascadia Mono", monospace`;
+    ctx.textAlign = 'center';
+    const tw = ctx.measureText(txt).width + fs * 1.4;
+    for (const cx of sbs ? [W * 0.25, W * 0.75] : [W / 2]) {
+      ctx.fillStyle = 'rgba(6,12,20,.82)';
+      ctx.fillRect(cx - tw / 2, H * 0.055, tw, fs * 1.9);
+      ctx.strokeStyle = 'rgba(127,227,255,.5)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - tw / 2, H * 0.055, tw, fs * 1.9);
+      ctx.fillStyle = '#7fe3ff';
+      ctx.fillText(txt, cx, H * 0.055 + fs * 1.3);
+    }
+    ctx.restore();
+  }
+}
+
+// ------------------------------------------------------------------ pose
+const pose = { yaw: 0, pitch: 0, roll: 0 };
+// test hooks: ?cam=yaw,pitch[,roll] fixes the view, ?clean=1 hides the DOM
+// panels, ?panels=0 drops the hologram quads — so a screenshot is reproducible
+const Q = new URLSearchParams(location.search);
+const CAM_LOCK = Q.has('cam');
+const CLEAN = Q.get('clean') === '1';
+if (Q.get('cam')) {
+  const [cy, cp, cr] = Q.get('cam').split(',').map(Number);
+  pose.yaw = cy || 0; pose.pitch = cp || 0; pose.roll = cr || 0;
+}
+if (Q.get('clean') === '1') {
+  for (const sel of ['#panel', '#panelMirror', '#log']) {
+    const el = document.querySelector(sel);
+    if (el) el.style.display = 'none';
+  }
+}
+// dev hook: lets a headless render or a console poke set the view directly
+// instead of synthesising dozens of arrow-key events
+window.setView = (yaw, pitch = 0, roll = 0) => {
+  pose.yaw = yaw; pose.pitch = pitch; pose.roll = roll;
+  manualUntil = performance.now() + 1e7;
+  draw();
+  return `${yaw} / ${pitch}`;
+};
+let bias = null, warm = [], last = 0, count = 0, rateT = performance.now(), rateN = 0;
+let currentYaw = 0;
+let lastReportAt = 0;
+let statusCount = 0;
+let lastImuAt = 0;
+let hzText = '—', accText = '—', gyrText = '—', magText = '—', headText = '—';
+let statusText = 'not connected', statusCls = 'warn';
+let lastHud = 0;
+
+// ---- fusion state (same idea as impl-A: gravity frame + ZARU + smoothing)
+let fusionBias = null;
+let fusionUp = [0, 1, 0];        // device-frame "up" from the accelerometer
+let fusionLp = [0, 0, 0];        // 20 Hz low-pass on the rate
+let fusionStill = true;
+let fusionStreak = 0;
+let fusionLastEval = 0;
+let fusionSamples = [];          // [{t, g}] over the last 0.3 s
+const view = { yaw: 0, pitch: 0, roll: 0 };   // what actually gets rendered
+
+// ---------------------------------------------------------------- locomotion
+// 3DoF gives rotation only, so position comes from the keyboard: WASD walks,
+// Q/E changes height, Shift runs, Space teleports. The intended position is
+// integrated at walking pace and the rendered eye chases it with a 70 ms ease —
+// that ramp is what keeps artificial motion from feeling like a lurch.
+const eye = { x: 0, y: 0, z: 0 };          // rendered eye, world metres
+const eyeTarget = { x: 0, y: 0, z: 0 };    // integrated intent
+const held = new Set();
+const WALK = 1.7;         // m/s
+const RUN = 3.6;          // m/s with Shift
+const EYE_FLOOR = -1.15;  // the floor is y = -1.5; keep the head above it
+const EYE_CEIL = 2.6;
+const WORLD_R = 13.0;
+const TELEPORT_M = 2.6;
+const MOVEMENT_CODES = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE',
+  'ShiftLeft', 'ShiftRight']);
+let fade = 0;             // 1 -> 0 after a teleport
+const fadeEl = document.getElementById('fade');
+
+// solid geometry: only the two straight legs. Blocking the whole U bounding box
+// would shove the operator out of the U itself, which is where they stand; the
+// curved arc stays walkable until per-primitive collision lands.
+const BLOCKERS = [
+  { x0: 0.95, x1: 3.6, z0: 0.30, z1: 2.10, pad: 0.30 },    // right return
+  { x0: -2.3, x1: -0.95, z0: 0.30, z1: 2.10, pad: 0.30 },  // left return
+];
+
+function shoveOut(p) {
+  for (const b of BLOCKERS) {
+    const x0 = b.x0 - b.pad, x1 = b.x1 + b.pad;
+    const z0 = b.z0 - b.pad, z1 = b.z1 + b.pad;
+    if (p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1) {
+      const dL = p.x - x0, dR = x1 - p.x, dB = p.z - z0, dF = z1 - p.z;
+      const m = Math.min(dL, dR, dB, dF);
+      if (m === dL) p.x = x0;
+      else if (m === dR) p.x = x1;
+      else if (m === dB) p.z = z0;
+      else p.z = z1;
+    }
+  }
+  const r = Math.hypot(p.x, p.z);
+  if (r > WORLD_R) { p.x *= WORLD_R / r; p.z *= WORLD_R / r; }
+  p.y = Math.max(EYE_FLOOR, Math.min(EYE_CEIL, p.y));
+}
+
+function teleport(m = TELEPORT_M) {
+  const yr = view.yaw * Math.PI / 180;
+  eyeTarget.x += Math.sin(yr) * m;
+  eyeTarget.z += -Math.cos(yr) * m;
+  shoveOut(eyeTarget);
+  eye.x = eyeTarget.x; eye.y = eyeTarget.y; eye.z = eyeTarget.z;   // instant
+  fade = 1;
+}
+
+// one integration step; the frame loop calls it, tests call it directly because
+// a background tab throttles requestAnimationFrame to a stop
+function stepMotion(dv) {
+  let mf = 0, ms = 0, mu = 0;
+  if (held.has('KeyW')) mf += 1;
+  if (held.has('KeyS')) mf -= 1;
+  if (held.has('KeyD')) ms += 1;
+  if (held.has('KeyA')) ms -= 1;
+  if (held.has('KeyE')) mu += 1;
+  if (held.has('KeyQ')) mu -= 1;
+  if (mf || ms || mu) {
+    const sp = (held.has('ShiftLeft') || held.has('ShiftRight')) ? RUN : WALK;
+    const yr = view.yaw * Math.PI / 180;
+    const sinY = Math.sin(yr), cosY = Math.cos(yr);
+    eyeTarget.x += (mf * sinY + ms * cosY) * sp * dv;
+    eyeTarget.z += (mf * -cosY + ms * sinY) * sp * dv;
+    eyeTarget.y += mu * sp * 0.6 * dv;
+    shoveOut(eyeTarget);
+  }
+  const ke = 1 - Math.exp(-dv / 0.07);
+  eye.x += (eyeTarget.x - eye.x) * ke;
+  eye.y += (eyeTarget.y - eye.y) * ke;
+  eye.z += (eyeTarget.z - eye.z) * ke;
+  if (fade > 0) {
+    fade = Math.max(0, fade - dv * 3.0);
+    if (fadeEl) fadeEl.style.opacity = fade.toFixed(3);
+  }
+}
+window.__stepMotion = stepMotion;
+let poseRate = [0, 0, 0];                     // deg/s in the world frame
+let orient = null;                            // quaternion filter (quat.js)
+let worldMod = null;                          // world.js (zones + themes)
+let dayMode = 'day';                          // day | evening | night
+const DEFAULT_THEME = {
+  skyTop: [0.29, 0.60, 0.86], skyHorizon: [0.80, 0.90, 0.96],
+  ground: [0.78, 0.68, 0.47], sunDir: [0.35, 0.62, 0.70], sunPower: 1.0,
+  gridScale: 1.0, panelTint: 1.0,
+};
+function themeNow() { return worldMod ? worldMod.themeFor(dayMode) : DEFAULT_THEME; }
+
+const LIGHT_LABEL = { day: 'day', evening: 'evening', night: 'night' };
+function cycleLight() {
+  const modes = worldMod ? worldMod.MODES : ['day', 'evening', 'night'];
+  const i = modes.indexOf(dayMode);
+  dayMode = modes[(i + 1) % modes.length];
+  log('valo: ' + (LIGHT_LABEL[dayMode] || dayMode));
+}
+let lastMag = null;                           // latest magnetometer sample (µT)
+const LEAD_S = 0.030;   // predictive extrapolation, cancels part of the pipeline lag
+// Roll follows the head: tilting the head must tilt the world, otherwise the
+// vestibular system and the eye disagree and it feels wrong. Drift is handled
+// by the ZARU bias estimate, not by disabling the axis. R toggles it off.
+let rollEnabled = (localStorage.getItem('rollEnabled') || '1') === '1';
+// axis mapping is empirical: the device's gyro axes vs the gravity frame were
+// never verified by the vendor. 1/2/3 flip pitch/yaw/roll signs, 4 swaps
+// pitch<->roll. Values persist, so the right combination can be found once.
+// One-time reset of the manual axis tweaks: until now the gravity frame was
+// dead code (unit mismatch), so every sign flip was compensating for that bug.
+// With the frame live, the natural mapping is correct and the tweaks must go.
+if (localStorage.getItem('axisV2') !== '1') {
+  for (const k of ['sgPitch', 'sgYaw', 'sgRoll', 'axisSwap']) localStorage.removeItem(k);
+  localStorage.setItem('axisV2', '1');
+}
+
+let axisSwap = (localStorage.getItem('axisSwap') || '0') === '1';
+const SIGN = {
+  pitch: +(localStorage.getItem('sgPitch') || '1'),
+  yaw: +(localStorage.getItem('sgYaw') || '1'),
+  roll: +(localStorage.getItem('sgRoll') || '1'),
+};
+
+function worldFrame() {
+  const [ax, ay, az] = fusionUp;
+  const n = Math.hypot(ax, ay, az);
+  // fusionUp is in m/s² (≈9.8): compare magnitudes, then normalize
+  if (n < 5 || n > 12) return null;
+  const u = [ax / n, ay / n, az / n];
+  const ref = [1, 0, 0];
+  const d = ref[0] * u[0] + ref[1] * u[1] + ref[2] * u[2];
+  const f = [ref[0] - u[0] * d, ref[1] - u[1] * d, ref[2] - u[2] * d];
+  const nf = Math.hypot(f[0], f[1], f[2]);
+  if (nf < 0.2) return null;
+  const fx = f[0] / nf, fy = f[1] / nf, fz = f[2] / nf;
+  const z = [fy * u[2] - fz * u[1], fz * u[0] - fx * u[2], fx * u[1] - fy * u[0]];
+  return [[fx, fy, fz], u, z];
+}
+
+let gravRef = null;      // normalized gravity at the reference orientation
+let gravSign = +(localStorage.getItem('gravSign') || '-1');
+let gravOn = (localStorage.getItem('gravOn') || '1') === '1';
+
+// Gravity is the only absolute reference we have: it fixes pitch and roll
+// completely, yaw not at all. Applied slowly and only when the head is still,
+// because the accelerometer also sees linear acceleration.
+function gravityCorrect() {
+  if (!gravOn) return;
+  const n = Math.hypot(fusionUp[0], fusionUp[1], fusionUp[2]);
+  if (n < 9.2 || n > 11.0) return;             // not gravity, the head is moving
+  const u = [fusionUp[0] / n, fusionUp[1] / n, fusionUp[2] / n];
+  if (!gravRef) { gravRef = u; return; }
+
+  // rotation that takes the current gravity back to the reference direction
+  const ax = [
+    u[1] * gravRef[2] - u[2] * gravRef[1],
+    u[2] * gravRef[0] - u[0] * gravRef[2],
+    u[0] * gravRef[1] - u[1] * gravRef[0],
+  ];
+  const s = Math.hypot(ax[0], ax[1], ax[2]);
+  if (s < 1e-5) return;
+  const theta = Math.min(5, Math.asin(Math.min(1, s)) * 180 / Math.PI);
+  const a = [ax[0] / s, ax[1] / s, ax[2] / s];
+
+  const frame = worldFrame();
+  if (!frame) return;
+  const dot = (v, w) => v[0] * w[0] + v[1] * w[1] + v[2] * w[2];
+  const cp = dot(a, frame[0]);   // component about the pitch axis
+  const cr = dot(a, frame[2]);   // component about the roll axis
+
+  const g = 0.08 * gravSign;
+  pose.pitch += cp * theta * g;
+  pose.roll += cr * theta * g;
+}
+
+function fuse(s, dt, now) {
+  if (!(dt > 0) || dt > 0.25) return;
+
+  // bias from the first samples (assume the wearer is still at connect time)
+  if (fusionBias === null) {
+    warm.push(s.gyro.slice());
+    if (warm.length >= 60) {
+      fusionBias = [0, 1, 2].map((i) => warm.reduce((a, g) => a + g[i], 0) / warm.length);
+      log('bias ' + fusionBias.map((x) => x.toFixed(2)).join(' '));
+    }
+    return;
+  }
+
+  // gravity estimate
+  if (s.accel) {
+    const ka = Math.min(1, dt * 2.0);   // gravity estimate: stable but not sluggish
+    for (let i = 0; i < 3; i++) fusionUp[i] += (s.accel[i] - fusionUp[i]) * ka;
+  }
+
+  // smooth, then project into the gravity-aligned frame (35 Hz: less lag than 20 Hz)
+  const kl = Math.min(1, dt * 35);
+  for (let i = 0; i < 3; i++) fusionLp[i] += (s.gyro[i] - fusionLp[i]) * kl;
+  const dev = [0, 1, 2].map((i) => fusionLp[i] - fusionBias[i]);
+  const frame = worldFrame();
+  const rate = frame
+    ? [0, 1, 2].map((a) => dev[0] * frame[a][0] + dev[1] * frame[a][1] + dev[2] * frame[a][2])
+    : dev.slice();
+
+  // stillness: low variance AND mean sitting on the bias
+  fusionSamples.push({ t: now, g: s.gyro.slice() });
+  while (fusionSamples.length && now - fusionSamples[0].t > 300) fusionSamples.shift();
+  if (now - fusionLastEval > 50 && fusionSamples.length > 30) {
+    fusionLastEval = now;
+    const n = fusionSamples.length;
+    let quiet = true;
+    const means = [0, 0, 0];
+    for (let a = 0; a < 3; a++) {
+      let m = 0;
+      for (const smp of fusionSamples) m += smp.g[a];
+      m /= n;
+      means[a] = m;
+      let v = 0;
+      for (const smp of fusionSamples) v += (smp.g[a] - m) ** 2;
+      if (Math.sqrt(v / n) > 1.1) quiet = false;
+    }
+    const offset = Math.max(...[0, 1, 2].map((a) => Math.abs(means[a] - fusionBias[a])));
+    fusionStill = quiet && offset < 1.2;
+    if (quiet) {
+      // learn continuously: fast when clearly still, gently when the residual
+      // is small but the window is not perfectly flat
+      fusionStreak = fusionStill ? fusionStreak + 1 : 0;
+      const gain = fusionStill && fusionStreak >= 20 ? 0.25 : 0.05;
+      for (let a = 0; a < 3; a++) fusionBias[a] += (means[a] - fusionBias[a]) * gain;
+      if (!orient) gravityCorrect();   // the quaternion filter does this itself
+    } else {
+      fusionStreak = 0;
+    }
+  }
+
+  if (orient) {
+    // quaternion path: no axis decomposition, so pitch cannot leak into yaw
+    const gyro = [
+      s.gyro[0] - fusionBias[0],
+      s.gyro[1] - fusionBias[1],
+      s.gyro[2] - fusionBias[2],
+    ];
+    orient.update(gyro, s.accel || fusionUp, dt);
+    const e = orient.euler();
+    const prevYaw = pose.yaw, prevPitch = pose.pitch;
+    pose.pitch = e.pitch * SIGN.pitch;
+    pose.yaw = e.yaw * SIGN.yaw;
+    pose.roll = rollEnabled ? e.roll * SIGN.roll : 0;
+    pose.pitch = Math.max(-85, Math.min(85, pose.pitch));
+    pose.roll = Math.max(-60, Math.min(60, pose.roll));
+
+    if (!fusionStill && dt > 0) {
+      let dy = (pose.yaw - prevYaw) % 360;
+      if (dy > 180) dy -= 360;
+      if (dy < -180) dy += 360;
+      poseRate[0] = (pose.pitch - prevPitch) / dt;
+      poseRate[1] = dy / dt;
+      poseRate[2] = 0;
+    } else {
+      poseRate[0] = 0; poseRate[1] = 0; poseRate[2] = 0;
+    }
+  } else if (!fusionStill) {
+    const dead = 0.15;
+    for (let i = 0; i < 3; i++) {
+      rate[i] = Math.abs(rate[i]) < dead ? 0
+        : rate[i] - Math.sign(rate[i]) * dead;
+    }
+    const pitchRate = ((axisSwap ? rate[2] : rate[0]) * SIGN.pitch);
+    const yawRate = rate[1] * SIGN.yaw;
+    const rollRate = ((axisSwap ? rate[0] : rate[2]) * SIGN.roll);
+    poseRate[0] = pitchRate;
+    poseRate[1] = yawRate;
+    poseRate[2] = rollRate;
+    pose.pitch += pitchRate * dt;
+    pose.yaw += yawRate * dt;
+    if (rollEnabled) pose.roll += rollRate * dt;
+    pose.pitch = Math.max(-80, Math.min(80, pose.pitch));
+    pose.roll = Math.max(-60, Math.min(60, pose.roll));
+    pose.yaw = ((pose.yaw + 180) % 360 + 360) % 360 - 180;
+  } else {
+    poseRate[0] = 0; poseRate[1] = 0; poseRate[2] = 0;   // no extrapolation at rest
+  }
+  currentYaw = pose.yaw;
+}
+
+function decode(dv) {
+  // [id 00] 99 65 40 00 then a fixed 52-byte payload:
+  //   +0  accel xyz (m/s²)      +12 gyro xyz (°/s)
+  //   +24 temperature (°C)      +28 magnetometer x, +32 y, +48 z (µT)
+  //   +36 tick (100 µs)
+  const b = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+  let i = -1;
+  for (let k = 0; k + 1 < b.length; k++) if (b[k] === 0x99 && b[k + 1] === 0x65) { i = k; break; }
+  if (i < 0 || b.length < i + 4 + 52) return null;
+  const v = new DataView(b.buffer, b.byteOffset + i + 4, 52);
+  return {
+    accel: [v.getFloat32(0, true), v.getFloat32(4, true), v.getFloat32(8, true)],
+    gyro: [v.getFloat32(12, true), v.getFloat32(16, true), v.getFloat32(20, true)],
+    temp: v.getFloat32(24, true),
+    mag: [v.getFloat32(28, true), v.getFloat32(32, true), v.getFloat32(48, true)],
+    tick: v.getUint32(36, true),
+  };
+}
+
+let magCal = null;             // hard-iron offset (µT), learned by rotating the glasses
+let calCollect = null;         // {t0, min[], max[]} while the calibration runs
+try { magCal = JSON.parse(localStorage.getItem('magCal') || 'null'); } catch (e) { magCal = null; }
+// a calibration that never saw rotation subtracts the field itself, which would
+// make the heading vanish; drop it once and require a real spread from now on
+if (localStorage.getItem('magCalV') !== '1') {
+  magCal = null;
+  localStorage.removeItem('magCal');
+  localStorage.setItem('magCalV', '1');
+}
+
+const CAL_SECONDS = 20;
+
+function startMagCal() {
+  calCollect = { t0: performance.now(), min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] };
+  log(`compass calibration: turn the glasses for ${CAL_SECONDS} s into every orientation`);
+}
+
+function updateMagCal(m) {
+  if (!calCollect) return;
+  for (let i = 0; i < 3; i++) {
+    if (m[i] < calCollect.min[i]) calCollect.min[i] = m[i];
+    if (m[i] > calCollect.max[i]) calCollect.max[i] = m[i];
+  }
+  if (performance.now() - calCollect.t0 > CAL_SECONDS * 1000) {
+    const spread = Math.max(...[0, 1, 2].map((i) => calCollect.max[i] - calCollect.min[i]));
+    if (spread < 12) {
+      log('calibration rejected: the glasses were not turned enough (spread ' +
+        spread.toFixed(1) + ' µT)');
+      calCollect = null;
+      return;
+    }
+    const off = [0, 1, 2].map((i) => (calCollect.min[i] + calCollect.max[i]) / 2);
+    magCal = { x: off[0], y: off[1], z: off[2] };
+    localStorage.setItem('magCal', JSON.stringify(magCal));
+    log('calibration done, offset ' + off.map((v) => v.toFixed(1)).join(' '));
+    calCollect = null;
+  }
+}
+
+// Compass heading of the head, computed purely in the gravity frame so it does
+// not depend on the integrated yaw: angle between the device forward axis and
+// magnetic north, both projected onto the horizontal plane.
+function compassHeading(m) {
+  const frame = worldFrame();
+  if (!frame) return null;
+  const mx = m[0] - (magCal ? magCal.x : 0);
+  const my = m[1] - (magCal ? magCal.y : 0);
+  const mz = m[2] - (magCal ? magCal.z : 0);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const fwd = dot([mx, my, mz], frame[0]);
+  const right = dot([mx, my, mz], frame[2]);
+  if (Math.hypot(fwd, right) < 5) return null;      // field too weak to trust
+  let h = Math.atan2(right, fwd) * 180 / Math.PI;
+  return h;
+}
+
+function onReport(e) {
+  count++;
+  lastReportAt = performance.now();
+  const b0 = e.data.getUint8(0);
+  const b1 = e.data.byteLength > 1 ? e.data.getUint8(1) : 0;
+  if (b0 === 0x99 && b1 === 0xc8) {
+    statusCount++;
+    if (statusCount <= 3) log(`status-paketti (99 c8) len=${e.data.byteLength}`);
+    // the heartbeat keeps coming while the IMU runs: only complain if no IMU
+    if (!lastImuAt || performance.now() - lastImuAt > 1500) {
+      statusText = `status packets only (${statusCount}) — IMU off`;
+      statusCls = 'warn';
+    }
+    return;
+  }
+  if (count <= 3) {
+    const bytes = [...new Uint8Array(e.data.buffer, e.data.byteOffset,
+      Math.min(24, e.data.byteLength))];
+    log(`#${count} id=${e.reportId} len=${e.data.byteLength} hex=` +
+        bytes.map((x) => x.toString(16).padStart(2, '0')).join(' '));
+  }
+  const s = decode(e.data);
+  if (!s) { if (count <= 3) log('  ...decoding did not reach the 99 65 marker'); return; }
+  lastImuAt = performance.now();
+  statusText = `IMU virtaa · ${hzText}`;
+  statusCls = 'ok';
+  accText = s.accel.map((v) => v.toFixed(2)).join(' ');
+  gyrText = s.gyro.map((v) => v.toFixed(2)).join(' ');
+  if (s.mag) {
+    updateMagCal(s.mag);
+    magText = Math.hypot(s.mag[0], s.mag[1], s.mag[2]).toFixed(1) + ' µT';
+    const h = compassHeading(s.mag);
+    headText = h === null ? '—' : h.toFixed(1) + '°';
+    lastMag = s.mag;
+    if (calCollect) {
+      const el = (performance.now() - calCollect.t0) / 1000;
+      statusText = `kompassikalibrointi ${el.toFixed(0)}/${CAL_SECONDS} s`;
+      statusCls = 'warn';
+    }
+  }
+  const now = performance.now();
+  const dt = last ? (now - last) / 1000 : 0;
+  last = now;
+  fuse(s, dt, now);
+
+  rateN++;
+  if (now - rateT > 500) {
+    hzText = ((rateN * 1000) / (now - rateT)).toFixed(0) + ' Hz';
+    rateN = 0; rateT = now;
+  }
+}
+
+// draw every animation frame with a smoothed pose: the IMU updates at 459 Hz,
+// the eye needs ~60 Hz of steady motion, not 459 jittery steps
+let lastDraw = 0;
+let lastView = 0;
+function tick(now) {
+  const dv = lastView ? Math.min(0.1, (now - lastView) / 1000) : 0.016;
+  lastView = now;
+
+  // predictive tracking: render where the head will be, not where it was
+  const ty = pose.yaw + poseRate[1] * LEAD_S;
+  const tp = Math.max(-80, Math.min(80, pose.pitch + poseRate[0] * LEAD_S));
+  const tr = rollEnabled
+    ? Math.max(-60, Math.min(60, pose.roll + poseRate[2] * LEAD_S))
+    : 0;
+
+  const k = 1 - Math.exp(-dv / 0.012);   // 12 ms: removes stair-steps, not lag
+  let dy = (ty - view.yaw) % 360;
+  if (dy > 180) dy -= 360;
+  if (dy < -180) dy += 360;
+  view.yaw += dy * k;
+  view.pitch += (tp - view.pitch) * k;
+  view.roll += (tr - view.roll) * k;
+
+  // ---- locomotion: integrate the intent, then let the eye chase it
+  stepMotion(dv);
+
+  draw();
+
+  if (now - lastHud > 120) {
+    lastHud = now;
+    txt('yaw', view.yaw.toFixed(1) + '°');
+    txt('pitch', view.pitch.toFixed(1) + '°');
+    txt('pos', `${eye.x.toFixed(1)} / ${eye.z.toFixed(1)} m`);
+    txt('hz', hzText);
+    txt('n', String(count));
+    txt('acc', accText);
+    txt('gyr', gyrText);
+    txt('mag', magText);
+    txt('head', headText);
+    txt('light', LIGHT_LABEL[dayMode] || dayMode);
+    txt('status', statusText, statusCls);
+    txt('age', lastReportAt ? `${((now - lastReportAt) / 1000).toFixed(2)} s` : '—');
+    txt('mode', currentModeText);
+    txt('res', currentResText);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+async function wake(dev) {
+  // The sensor hub sleeps and must be woken with an output report. Which report
+  // id carries it depends on the descriptor (0 = no id byte in the buffer), so
+  // try every id the collection actually declares, both payload variants.
+  const ids = [...new Set(dev.collections.flatMap(
+    (c) => c.outputReports.map((r) => r.reportId)))];
+  log('output report ids: ' + (ids.length ? ids.join(', ') : 'none'));
+
+  const cmds = [[0x66, 0x00], [0x66, 0x01], [0x66, 0x3c]];
+  // The Windows path wrote a 65-byte buffer starting 01 66 xx. If the descriptor
+  // has no report id, that leading byte is data and the length matters, so try
+  // the exact Windows shape first, then the shorter WebHID-conventional shapes.
+  for (const id of (ids.length ? ids : [0])) {
+    const variants = id === 0
+      ? [{ len: 65, lead: true }, { len: 64, lead: true }, { len: 64, lead: false }]
+      : [{ len: 64, lead: false }];
+
+    for (const v of variants) {
+      let anyOk = false;
+      for (const c of cmds) {
+        const payload = new Uint8Array(v.len);
+        let at = 0;
+        if (v.lead) payload[at++] = 0x01;
+        payload.set(c, at);
+        try {
+          await dev.sendReport(id, payload);
+          anyOk = true;
+        } catch (err) {
+          log(`  id ${id} len ${v.len}${v.lead ? ' +01' : ''} -> ${err.name}`);
+          break;
+        }
+      }
+      if (anyOk) {
+        log(`wake sent (id ${id}, len ${v.len}${v.lead ? ', data starts 01' : ''})`);
+        const before = count;
+        setTimeout(() => {
+          if (count > before) return;
+          log('still no IMU reports — second attempt with the same form');
+          for (const c2 of cmds) {
+            const p2 = new Uint8Array(v.len);
+            let at2 = 0;
+            if (v.lead) p2[at2++] = 0x01;
+            p2.set(c2, at2);
+            dev.sendReport(id, p2).catch(() => {});
+          }
+        }, 1200);
+        return;
+      }
+    }
+  }
+  log('the wake could not be sent — the stream only works if it is already awake');
+}
+
+async function connect() {
+  if (connected) { log('jo yhdistetty'); return; }
+  if (!('hid' in navigator)) {
+    statusText = 'WebHID is missing from this browser';
+    statusCls = 'bad';
+    log('WebHID is NOT supported in this browser — open the page in Edge or Chrome');
+    return;
+  }
+  try {
+    const known = (await navigator.hid.getDevices())
+      .filter((d) => d.vendorId === VENDOR && d.productId === PRODUCT);
+    log(`getDevices: ${known.length} aiemmin luvitettua laitetta`);
+    for (const d of known) {
+      log(`found ${d.productName || '?'} ${d.vendorId.toString(16)}:` +
+          `${d.productId.toString(16)} collections=${d.collections.length}`);
+      for (const c of d.collections) {
+        log(`  usagePage 0x${c.usagePage.toString(16)} usage 0x${c.usage.toString(16)} ` +
+            `in=${c.inputReports.length} out=${c.outputReports.length}`);
+      }
+    }
+    // the vendor collection (usagePage 0xFF00) is the one that streams the IMU;
+    // the sibling generic HID collection never sends vendor reports
+    let dev = known.find((d) => d.collections.some((c) => c.usagePage === 0xFF00));
+    if (!dev) {
+      log('avataan WebHID-valitsin…');
+      const picked = await navigator.hid.requestDevice({
+        filters: [{ vendorId: VENDOR, productId: PRODUCT }],
+      }).catch((err) => { log('valitsin virhe: ' + err.name + ' — ' + err.message); return []; });
+      log(`valitsin palautti ${picked.length} laitetta`);
+      if (!picked.length) {
+        statusText = 'not selected';
+        statusCls = 'warn';
+        log('the picker was empty: either you cancelled it, or this browser environment cannot ' +
+            'show HID devices. Open the page directly in Edge/Chrome.');
+        return;
+      }
+      dev = picked.find((d) => d.collections.some((c) => c.usagePage === 0xFF00))
+        || picked[0];
+    }
+    if (!dev) { statusText = 'not selected'; statusCls = 'warn'; return; }
+    if (!dev.opened) await dev.open();
+    dev.addEventListener('inputreport', onReport);
+    const vendor = dev.collections.find((c) => c.usagePage === 0xFF00);
+    statusText = vendor ? 'yhdistetty (vendor collection)'
+                        : 'connected, but no 0xFF00 collection';
+    statusCls = vendor ? 'ok' : 'warn';
+    document.querySelectorAll('[data-action="connect"]').forEach((b) => { b.disabled = true; });
+    log('opened: ' + (vendor ? 'using the vendor collection' : 'falling back to the first'));
+    connected = true;
+    if (orient) { orient.reset([0, 9.81, 0]); }   // new reference for this session
+    pose.yaw = pose.pitch = pose.roll = 0;
+    view.yaw = view.pitch = view.roll = 0;
+
+    // the wake command is undocumented and changes device state: manual only
+    activeDevRef.dev = dev;
+    if (el.wake) el.wake.disabled = false;
+    log('if reports do not start arriving, press "Wake the stream" (sends 66 00/01/3c)');
+
+    setTimeout(() => {
+      if (count === 0) {
+        statusText = 'no reports arriving — the device is asleep';
+        statusCls = 'bad';
+        log('0 reports in 3 s — the device is asleep. WebHID cannot wake it: ' +
+            '65 tavun sendReport antaa NotAllowedError. Aja kerran natiivisti: ' +
+            'py impl-B/wake.py');
+      }
+    }, 3000);
+  } catch (err) {
+    statusText = 'virhe: ' + err.message;
+    statusCls = 'bad';
+    log(String(err));
+  }
+}
+
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  if (action === 'connect') { connect(); return; }
+  if (action === 'wake') {
+    if (!activeDevRef.dev) { log('connect the glasses first'); return; }
+    if (!confirm('Send the manufacturer HID command (66 00 / 01 / 3c)?\n\n' +
+                 'These are undocumented and may change the state of the glasses.')) return;
+    await wake(activeDevRef.dev);
+    return;
+  }
+  if (action === 'marks') {
+    marksOn = !marksOn;
+    localStorage.setItem('marksOn', marksOn ? '1' : '0');
+    for (const id of ['marks', 'marksR']) {
+      const b = document.getElementById(id);
+      if (b) b.classList.toggle('on', marksOn);
+    }
+    draw();
+    return;
+  }
+  if (action === 'hud+' || action === 'hud-') {
+    const d = action === 'hud+' ? 0.1 : -0.1;
+    hudScale = Math.min(2.4, Math.max(0.6, +(hudScale + d).toFixed(2)));
+    localStorage.setItem('hudScale', String(hudScale));
+    applyHudScale();
+    return;
+  }
+  if (action === 'collapse') {
+    hudCollapsed = !hudCollapsed;
+    localStorage.setItem('hudCollapsed', hudCollapsed ? '1' : '0');
+    applyCollapse();
+  }
+});
+
+addEventListener('keydown', (e) => {
+  // locomotion keys are tracked as held state, not as one-shot actions
+  if (MOVEMENT_CODES.has(e.code)) { held.add(e.code); }
+  if (e.code === 'Space') { e.preventDefault(); teleport(); draw(); }
+  if (e.code === 'KeyX') {
+    stereoOverride = !stereoActive();   // manual lock
+    log(`SBS forced: ${stereoOverride ? 'on' : 'off'} (Z = back to automatic)`);
+    draw();
+  }
+  if (e.code === 'KeyZ') { stereoOverride = null; draw(); }
+  if (e.code === 'KeyF') {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  }
+  if (e.code === 'KeyC') {
+    pose.yaw = pose.pitch = pose.roll = 0;
+    view.yaw = view.pitch = view.roll = 0;
+    gravRef = null;
+    if (orient) orient.setReference();
+    draw();
+  }
+  if (e.code === 'KeyR') {           // roll on/off (kept as a debug aid)
+    rollEnabled = !rollEnabled;
+    localStorage.setItem('rollEnabled', rollEnabled ? '1' : '0');
+    if (!rollEnabled) { pose.roll = 0; view.roll = 0; }
+    log('roll ' + (rollEnabled ? 'on' : 'off'));
+  }
+  // manual look for testing without the glasses
+  const step = 3;
+  // axis mapping finder: 1/2/3 flip pitch/yaw/roll, 4 swaps pitch<->roll
+  if (e.code === 'Digit1') { SIGN.pitch *= -1; localStorage.setItem('sgPitch', String(SIGN.pitch)); log('pitch-merkki ' + SIGN.pitch); }
+  if (e.code === 'Digit2') { SIGN.yaw *= -1; localStorage.setItem('sgYaw', String(SIGN.yaw)); log('yaw-merkki ' + SIGN.yaw); }
+  if (e.code === 'Digit3') { SIGN.roll *= -1; localStorage.setItem('sgRoll', String(SIGN.roll)); log('roll-merkki ' + SIGN.roll); }
+  if (e.code === 'Digit4') {
+    axisSwap = !axisSwap;
+    localStorage.setItem('axisSwap', axisSwap ? '1' : '0');
+    log('axis swap ' + (axisSwap ? 'on' : 'off'));
+  }
+  if (e.code === 'Digit5') {
+    gravSign *= -1;
+    localStorage.setItem('gravSign', String(gravSign));
+    log('painovoimakorjauksen merkki ' + gravSign);
+  }
+  if (e.code === 'Digit6') {
+    gravOn = !gravOn;
+    localStorage.setItem('gravOn', gravOn ? '1' : '0');
+    log('gravity correction ' + (gravOn ? 'on' : 'off'));
+  }
+  if (e.code === 'Digit9') startMagCal();
+  if (e.code === 'KeyT') { cycleLight(); }
+  if (e.code === 'ArrowLeft') { pose.yaw -= step; draw(); }
+  if (e.code === 'ArrowRight') { pose.yaw += step; draw(); }
+  if (e.code === 'ArrowUp') { pose.pitch = Math.min(70, pose.pitch + step); draw(); }
+  if (e.code === 'ArrowDown') { pose.pitch = Math.max(-70, pose.pitch - step); draw(); }
+});
+
+addEventListener('keyup', (e) => { held.delete(e.code); });
+addEventListener('blur', () => held.clear());   // never keep walking after alt-tab
+
+// test hooks: read and set the eye so a headless run can frame any part of the
+// world without holding keys down
+window.__eye = () => ({ ...eye });
+window.setEye = (x, y, z) => {
+  eyeTarget.x = x; eyeTarget.y = y; eyeTarget.z = z;
+  shoveOut(eyeTarget);
+  eye.x = eyeTarget.x; eye.y = eyeTarget.y; eye.z = eyeTarget.z;
+  draw();
+  return `${eye.x.toFixed(2)}, ${eye.y.toFixed(2)}, ${eye.z.toFixed(2)}`;
+};
+
+resize();
+applyHudScale();
+applyCollapse();
+addEventListener('error', (e) => log('virhe: ' + (e.message || e)));
+addEventListener('unhandledrejection', (e) => {
+  log('virhe: ' + ((e.reason && e.reason.message) || e.reason));
+});
+log('ready. Press "Connect the glasses" and choose the HID device (RayNeo AR Glasses).');
+log(`WebHID ${('hid' in navigator) ? 'supported' : 'NOT SUPPORTED'} · ${navigator.userAgent}`);
+if (!/Edg\//.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent)) {
+  log('this does not look like a Chromium browser — the HID picker probably will not work');
+}
+
+// ---- quaternion orientation filter (replaces Euler rate integration)
+import('./quat.js')
+  .then((m) => {
+    orient = m.createFilter({ kp: 1.6, ki: 0.02 });
+    log('orientaatio: kvaternio + painovoimapalaute');
+  })
+  .catch((e) => log('the quaternion did not load (' + (e && e.message ? e.message : e) + ')'));
+
+// ---- world theme (zones + times of day)
+import('./world.js')
+  .then((m) => {
+    worldMod = m;
+    log('zones: ' + m.ZONES.map((z) => z.name).join(' · ') + ' (T changes the light)');
+  })
+  .catch((e) => log('world.js did not load (' + (e && e.message ? e.message : e) + ')'));
+
+// ---- optional WebGPU world layer (?gpu=0 forces the canvas-2D path)
+if (navigator.gpu && new URLSearchParams(location.search).get('gpu') !== '0') {
+  import('./scene-gpu.js')
+    .then(async (m) => {
+      gpuView = await m.initGpu(document.getElementById('cv2'));
+      gpuOn = true;
+      // test hooks: the world bounding box and a frame-rate probe
+      window.__glb = { bbox: gpuView.bbox, draws: gpuView.draws };
+      window.__draw = () => { draw(); return true; };
+      window.__fps = (ms = 800) => new Promise((resolve) => {
+        let frames = 0, done = false;
+        const t0 = performance.now();
+        const finish = () => {
+          if (done) return;
+          done = true;
+          const dt = performance.now() - t0;
+          resolve(frames === 0 ? -1 : Math.round(frames * 1000 / dt));
+        };
+        const tick = () => {
+          frames++;
+          if (performance.now() - t0 < ms) requestAnimationFrame(tick);
+          else finish();
+        };
+        requestAnimationFrame(tick);
+        setTimeout(finish, ms + 400);   // a background tab throttles rAF to a stop
+      });
+      log('WebGPU aktiivinen — 3D GPU:lla, HUD 2D-tasolla');
+    })
+    .catch((e) => {
+      gpuOn = false;
+      log('WebGPU did not start (' + (e && e.message ? e.message : e) + ') — canvas-2D');
+    });
+} else {
+  log('WebGPU not in use — canvas-2D');
+}
+</script>
+</body>
+</html>

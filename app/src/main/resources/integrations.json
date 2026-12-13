@@ -1,0 +1,70 @@
+{
+  "providers": [
+    {
+      "name": "github",
+      "host": "https://api.github.com",
+      "tokenEnv": "AGENTIC_GITHUB_TOKEN",
+      "actions": [
+        {
+          "name": "repo.get",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}",
+          "params": [
+            "owner",
+            "repo"
+          ],
+          "responseFields": [
+            "full_name",
+            "description",
+            "stargazers_count",
+            "open_issues_count",
+            "default_branch",
+            "private"
+          ]
+        },
+        {
+          "name": "issues.list",
+          "method": "GET",
+          "path": "/repos/{owner}/{repo}/issues?state={state}&per_page=20",
+          "params": [
+            "owner",
+            "repo",
+            "state"
+          ],
+          "responseFields": [
+            "number",
+            "title",
+            "state",
+            "user.login"
+          ]
+        },
+        {
+          "name": "issue.create",
+          "method": "POST",
+          "path": "/repos/{owner}/{repo}/issues",
+          "params": [
+            "owner",
+            "repo",
+            "title",
+            "body"
+          ],
+          "responseFields": [
+            "number",
+            "html_url",
+            "state"
+          ],
+          "enabled": false
+        }
+      ]
+    }
+  ],
+  "hosts": [
+    {
+      "source": "github",
+      "for": "broker",
+      "host": "api.github.com",
+      "port": 443,
+      "note": "the only destination the github actions above may use; the broker refuses anything else before the token is read"
+    }
+  ]
+}

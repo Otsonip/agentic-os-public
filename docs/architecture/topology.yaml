@@ -1,0 +1,19 @@
+# topology — which code each step of the process rests on
+trace: trace@1
+
+services:
+  - id: arch.coordinator
+    title: Coordinator — lease state and fencing
+    source: app/src/main/java/fi/otsonip/agentic/app/coord/Coordinator.java:41
+    steps: [p1, p2]
+    status: active
+  - id: arch.tools
+    title: Tools — the surface the model is offered
+    source: app/src/main/java/fi/otsonip/agentic/app/agent/Tools.java:120
+    steps: [p1, p2, p3]
+    status: active
+  - id: arch.agentrunner
+    title: AgentRunner — the run and its interruption
+    source: app/src/main/java/fi/otsonip/agentic/app/coord/AgentRunner.java:1
+    steps: [p2]
+    status: active
